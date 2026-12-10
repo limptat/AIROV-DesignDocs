@@ -516,7 +516,7 @@ Dark: the pressed button gets a 10% `color-ice` fill. Light: the pressed button 
 
 ### Profile dropdown
 
-The account button at the right of the app header, and the menu it opens with the operator's name, role and Log out. The button shows an initials avatar, the operator's name and a chevron. The menu (`role="menu"`) sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms.
+The account button at the right of the app header, and the menu it opens with the operator's name, role and Exit. The button shows an initials avatar, the operator's name and a chevron. The menu (`role="menu"`) sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms.
 
 #### Markup
 
@@ -532,7 +532,7 @@ The account button at the right of the app header, and the menu it opens with th
     <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">…</dl>
     <div class="h-px bg-ice/[0.08]" role="separator"></div>
     <div class="p-1.5">
-      <button type="button" role="menuitem" class="menu-item"><svg class="size-4" …>…</svg>Log out</button>
+      <button type="button" role="menuitem" class="menu-item"><svg class="size-4" …>…</svg>Exit</button>
     </div>
   </div>
 </div>
