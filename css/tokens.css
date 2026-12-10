@@ -1,0 +1,73 @@
+/* AIROV tokens as CSS variables only, for projects without Tailwind that want the colours, fonts and
+   sizes but not the component classes. Dark is the default; light applies under data-color-mode="light". */
+
+:root,
+[data-color-mode="dark"] {
+  --color-signature: #00338F; /* Signature Blue */
+  --color-sea: #026BE3;       /* Sea Blue: primary actions */
+  --color-electric: #00CCFF;  /* Electric Cyan: focus, selection */
+  --color-aqua: #45D6C5;      /* Aqua Teal: live, healthy */
+  --color-ice: #EAF2F5;       /* text; hairlines and tints at low opacity */
+  --color-abyss: #020A1C;     /* page background */
+  --color-trench: #051632;    /* panels, dialogs */
+  --color-hull: #0A2049;      /* menus, toasts, raised controls */
+  --color-warn: #F5B544;      /* waiting, warnings */
+  --color-alert: #FF7A85;     /* errors, destructive actions */
+  --color-mist: #8FA3BF;      /* neutral metadata */
+  --color-shade: #000000;     /* shadow colour */
+  --shadow-panel: none;
+  --shadow-tip: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-menu: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  --shadow-toast: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+[data-color-mode="light"] {
+  --color-electric: #0079A8;
+  --color-aqua: #00857A;
+  --color-ice: #0B1E3F;
+  --color-abyss: #EAF2F5;
+  --color-trench: #FFFFFF;
+  --color-hull: #FFFFFF;
+  --color-warn: #875400;
+  --color-alert: #C8323F;
+  --color-mist: #5A6E8A;
+  --color-shade: rgba(11, 30, 63, 0.4);
+  --shadow-panel: 0 1px 3px 0 rgba(11, 30, 63, 0.04), 0 1px 2px -1px rgba(11, 30, 63, 0.04);
+  --shadow-tip: 0 10px 15px -3px rgba(11, 30, 63, 0.12), 0 4px 6px -4px rgba(11, 30, 63, 0.12);
+  --shadow-menu: 0 20px 25px -5px rgba(11, 30, 63, 0.1), 0 8px 10px -6px rgba(11, 30, 63, 0.1);
+  --shadow-toast: 0 25px 50px -12px rgba(11, 30, 63, 0.16);
+  --shadow-dialog: 0 25px 50px -12px rgba(11, 30, 63, 0.2);
+}
+
+:root {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+  --size-toggle: 24px;
+  --size-pill: 28px;
+  --size-control-sm: 32px;
+  --size-control: 40px;
+  --size-control-lg: 48px;
+  --size-header: 64px;
+  /* spacing: Tailwind's 4px scale; space-1_5 = gap-1.5 = 6px */
+  --space-0_5: 2px;
+  --space-1: 4px;
+  --space-1_5: 6px;
+  --space-2: 8px;
+  --space-2_5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-24: 96px;
+}

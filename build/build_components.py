@@ -1,0 +1,669 @@
+"""Writes project/components/<Comp>/README.md and preview.html for the AIROV design system.
+Markup and icons follow the platform prototype pages. Edit the components here, then run build.py."""
+import shutil, pathlib, sys, textwrap
+
+ROOT = pathlib.Path(__file__).resolve().parent / "source" / "components"
+
+def icon(body, sw="2", fill=False, cls=""):
+    c = f' class="{cls}"' if cls else ""
+    if fill:
+        return f'<svg{c} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{body}</svg>'
+    return (f'<svg{c} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{sw}" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>')
+
+COPY = icon('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>')
+EYE = icon('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>')
+PLAY = icon('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/>', fill=True)
+SUN = icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>')
+MOON = icon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>')
+CHEVRON = icon('<path d="m6 9 6 6 6-6"/>', cls="chevron")
+LOGOUT = icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')
+INFO = icon('<path d="M12 16v-4M12 8h.01"/><circle cx="12" cy="12" r="10"/>')
+TICK = icon('<path d="M20 6 9 17l-5-5"/>')
+ALERT = icon('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>')
+
+# The previews use the icons the way platform's pages do: sized with utilities
+def sized(svg, cls): return svg.replace("<svg ", f'<svg class="{cls}" ', 1)
+COPY4, EYE4, SUN4, MOON4, LOGOUT4 = (sized(x, "size-4") for x in (COPY, EYE, SUN, MOON, LOGOUT))
+PLAY5 = sized(PLAY, "size-5")
+ALERT4 = sized(ALERT, "size-4 shrink-0")
+CHEVRON_UI = CHEVRON.replace('class="chevron"', 'class="chevron size-4 shrink-0 text-ice/50 transition-transform"')
+
+def page(group, height, title, body, script=""):
+    s = f"<script>\n{textwrap.dedent(script).strip()}\n</script>\n" if script else ""
+    return (f'<!-- @dsCard group="{group}" height={height} -->\n<!doctype html>\n<html lang="en">\n'
+            f'<head><meta charset="utf-8"><title>{title} — preview</title></head>\n<body>\n'
+            f'{textwrap.dedent(body).strip()}\n{s}</body>\n</html>\n')
+
+C = {}
+
+# ── Button ──────────────────────────────────────────────────────────────────
+C["Button"] = (page("Actions", 196, "Button", f"""
+<div class="ds-stage ds-col">
+  <div class="ds-row">
+    <button type="button" class="btn btn-primary btn-lg">{PLAY5}Start session</button>
+    <button type="button" class="btn btn-primary">Go live</button>
+    <button type="button" class="btn btn-secondary">Keep streaming</button>
+    <button type="button" class="btn btn-ghost">Cancel</button>
+    <button type="button" class="btn btn-danger">End session</button>
+  </div>
+  <div class="ds-row">
+    <button type="button" class="btn btn-secondary btn-sm">Fit</button>
+    <button type="button" class="btn btn-ghost btn-sm aria-pressed:bg-ice/10 aria-pressed:text-ice" aria-pressed="true">Live</button>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy stream key" data-tip="Copy stream key">{COPY4}</button>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Show stream key" data-tip="Show key">{EYE4}</button>
+    <button type="button" class="btn btn-primary" disabled>Publish</button>
+  </div>
+</div>
+"""), """# Button
+
+Buttons start, confirm and cancel things; `.btn` plus one colour variant and, if needed, a size.
+
+## When to use
+
+- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view.
+- **`btn-secondary`**: the other choices beside it, and the safe choice in a confirmation ("Keep streaming").
+- **`btn-ghost`**: quiet actions in toolbars, panels and value boxes (Copy, Show, Cancel).
+- **`btn-danger`**: actions that stop or delete something ("End session"). Always behind a confirmation dialog.
+- Sizes: default 40px (`size-control`); `btn-sm` 32px for dense toolbars; `btn-lg` 48px only for the main action of an empty state. `btn-icon` makes it square.
+
+## Markup
+
+```html
+<button type="button" class="btn btn-primary btn-lg">
+  <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">…</svg>
+  Start session
+</button>
+<button type="button" class="btn btn-secondary">Keep streaming</button>
+<button type="button" class="btn btn-danger">End session</button>
+
+<!-- Icon only: aria-label and a tooltip with the same words -->
+<button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy stream key" data-tip="Copy stream key">
+  <svg class="size-4" …>…</svg>
+</button>
+```
+
+## The consumer provides
+
+A verb-first label in sentence case, an optional 16px icon (20px in `btn-lg`) before it, and `type="button"` unless it submits a form. Icon-only buttons need `aria-label` and `data-tip`. Toggle-style ghost buttons use `aria-pressed`; add `aria-pressed:bg-ice/10 aria-pressed:text-ice` for the pressed look, as AIROV does.
+
+## States
+
+Hover raises the fill one step; primary goes to `#0A78F2`, pressed `#0560C9`. Keyboard focus: 2px `color-electric` outline, 2px offset. Disabled: 50% opacity, not-allowed cursor, no tooltip.
+
+## Don't
+
+- Don't put two primary buttons in one view, or a primary button inside a dialog that destroys something (use `btn-danger`).
+- Don't use `btn-danger` as a red "primary": it is for stop and delete only.
+
+Contrast: the white label on `#0A78F2` (hover) is 4.22:1, just under 4.5:1. That is the source value, kept; the resting state is 4.98:1.
+""")
+
+# ── Panel ───────────────────────────────────────────────────────────────────
+C["Panel"] = (page("Surfaces", 236, "Panel", """
+<div class="ds-stage ds-col">
+  <ol class="grid gap-3 sm:grid-cols-2" aria-label="How streaming works">
+    <li class="panel p-5">
+      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">1</span>
+      <h2 class="mt-4 text-base font-semibold">Start a session</h2>
+      <p class="mt-1 text-sm leading-relaxed text-ice/60">You get an RTMP server address and a private stream key.</p>
+    </li>
+    <li class="panel p-5">
+      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">2</span>
+      <h2 class="mt-4 text-base font-semibold">Connect your encoder</h2>
+      <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
+    </li>
+  </ol>
+  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Uptime</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd></div>
+    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Bitrate</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">6.2 Mbps</dd></div>
+    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Resolution</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">1920×1080</dd></div>
+    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Watching</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">3</dd></div>
+  </dl>
+</div>
+"""), """# Panel
+
+The basic container: a `color-trench` card with a 7% `color-ice` hairline and `radius-2xl` corners.
+
+## When to use
+
+Group one topic on a page: a step, a settings block, a session's details, a stream list. Panels sit on `color-abyss`. Don't nest panels; inside a panel, separate parts with a 1px `color-ice` 7–8% rule.
+
+## Markup
+
+```html
+<section class="panel p-5">
+  <h2 class="panel-title">Connect your encoder</h2>
+  <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
+</section>
+
+<!-- Stat tiles: a small label (.eyebrow-stat) over a value in the logo colours -->
+<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <div class="panel px-4 py-3">
+    <dt class="eyebrow-stat">Uptime</dt>
+    <dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd>
+  </div>
+</dl>
+```
+
+## The consumer provides
+
+Padding (`p-5`, 20px, is standard; `p-4` in tight side panels), a `.panel-title` heading (16px, 600) and the content. Secondary text inside is `color-ice` at 60–65%.
+
+## Modes
+
+Dark: border only, no shadow. Light: a 10% border and the faint `shadow-panel`.
+""")
+
+# ── Field ───────────────────────────────────────────────────────────────────
+C["Field"] = (page("Forms", 268, "Field", f"""
+<div class="ds-stage grid items-start gap-6 sm:grid-cols-2">
+  <div>
+    <label class="field-label" for="op">Operator name</label>
+    <input id="op" class="field mt-1.5" placeholder="e.g. Aisha Rahman" value="Aisha Rahman">
+    <p class="mt-2 text-sm text-ice/50">Shown to your team and recorded in session logs.</p>
+  </div>
+  <div>
+    <label class="field-label" for="op2">Operator name</label>
+    <input id="op2" class="field mt-1.5" aria-invalid="true" aria-describedby="op2-error" placeholder="e.g. Aisha Rahman">
+    <p id="op2-error" class="mt-2 flex items-center gap-1.5 text-sm text-alert" role="alert">{ALERT4}<span>Enter your name to continue.</span></p>
+  </div>
+  <div>
+    <label class="field-label" for="q">Search streams</label>
+    <input id="q" type="search" class="field mt-1.5" placeholder="Vehicle, region or task">
+  </div>
+</div>
+"""), """# Field
+
+A single-line text input: `.field` with a `.field-label` above it, and a hint or an error below.
+
+## When to use
+
+Any typed value: names, search, workflow names, new types. For a value the operator only reads and copies, use **ValueBox**. For on/off, use **Toggle**.
+
+## Markup
+
+```html
+<label class="field-label" for="operatorName">Operator name</label>
+<input id="operatorName" class="field mt-1.5" autocomplete="name"
+       aria-describedby="operatorName-hint operatorName-error">
+<p id="operatorName-hint" class="mt-2 text-sm text-ice/50">Shown to your team and recorded in session logs.</p>
+
+<!-- On error: set aria-invalid="true" on the input and show the message -->
+<p id="operatorName-error" class="mt-2 flex items-center gap-1.5 text-sm text-alert" role="alert">
+  <svg class="size-4 shrink-0" …>…</svg><span>Enter your name to continue.</span>
+</p>
+```
+
+## The consumer provides
+
+A visible label (never a placeholder alone), an `id` that ties label, hint and error together, `aria-invalid="true"` when the value is wrong, and an error message that says how to fix it ("Enter your name to continue.").
+
+## States
+
+Hover: border to 25% (light 35%). Focus: `color-electric` border plus a 4px ring at 15%. Invalid: `color-alert` border; the ring turns `color-alert` on focus. Placeholder: `color-ice` at 35% (light 55%), for examples only.
+
+## Notes
+
+- The login page uses a larger field: 48px tall, 16px side padding, 16px text (`h-12 px-4 text-base`).
+- The hint and the error message are plain utilities, not component classes.
+""")
+
+# ── ValueBox ────────────────────────────────────────────────────────────────
+C["ValueBox"] = (page("Forms", 200, "ValueBox", f"""
+<div class="ds-stage ds-col max-w-[520px]">
+  <div>
+    <span class="field-label" id="rtmp-label">Server</span>
+    <div class="value-box mt-1.5">
+      <span class="min-w-0 flex-1 truncate" aria-labelledby="rtmp-label">rtmp://ingest.example.com/live</span>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy server address" data-tip="Copy server address">{COPY4}</button>
+    </div>
+  </div>
+  <div>
+    <span class="field-label" id="key-label">Stream key</span>
+    <div class="value-box mt-1.5">
+      <span class="min-w-0 flex-1 break-all" aria-labelledby="key-label">••••••••••••••••••••••••</span>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-pressed="false" aria-label="Show stream key" data-tip="Show key">{EYE4}</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy stream key" data-tip="Copy stream key">{COPY4}</button>
+    </div>
+  </div>
+</div>
+"""), """# ValueBox
+
+A read-only machine value in mono type, with ghost icon buttons to copy or reveal it.
+
+## When to use
+
+Server addresses, stream keys, session IDs, stream names: anything the operator copies into another tool. Never for editable input (use **Field**).
+
+## Markup
+
+```html
+<span class="field-label" id="key-label">Stream key</span>
+<div class="value-box mt-1.5">
+  <span class="min-w-0 flex-1 break-all" aria-labelledby="key-label">…</span>
+  <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-pressed="false"
+          aria-label="Show stream key" data-tip="Show key">…eye icon…</button>
+  <button type="button" class="btn btn-ghost btn-sm btn-icon"
+          aria-label="Copy stream key" data-tip="Copy stream key">…copy icon…</button>
+</div>
+```
+
+## The consumer provides
+
+A label, the value, and the buttons. Secrets (stream keys) are hidden by default with a Show button (`aria-pressed`). Long keys wrap with `break-all`; addresses truncate. After a copy, the icon turns into a `color-aqua` tick for 1.6s and the label and tooltip say "Copied".
+""")
+
+# ── Tooltip ─────────────────────────────────────────────────────────────────
+C["Tooltip"] = (page("Surfaces", 132, "Tooltip", f"""
+<div class="ds-stage ds-row" style="padding-bottom:56px;justify-content:space-around">
+  <button type="button" class="btn btn-ghost btn-sm btn-icon ds-tip-open" aria-label="Copy session ID" data-tip="Copy session ID">{COPY4}</button>
+  <button type="button" class="btn btn-secondary btn-sm ds-tip-open" data-tip="Fit the workflow to the screen" data-tip-center>Fit</button>
+</div>
+"""), """# Tooltip
+
+A short label that appears under an icon-only control on hover and keyboard focus, written in `data-tip`.
+
+## When to use
+
+Every icon-only button gets one, with the same words as its `aria-label`. Also for a one-line explanation of a compact control ("Auto-run: run the workflow after each change"). Never for information the operator must read to finish a task.
+
+## Markup
+
+```html
+<button type="button" class="btn btn-ghost btn-sm btn-icon"
+        aria-label="Copy session ID" data-tip="Copy session ID">…</button>
+
+<!-- Centred under a wide control -->
+<button … data-tip="Fit the workflow to the screen" data-tip-center>Fit</button>
+<!-- Opens upwards, for controls near the bottom edge -->
+<button … data-tip="Clear log" data-tip-up>…</button>
+```
+
+## Look
+
+`color-abyss` text on `color-ice` (light on dark, dark on light), 12px medium, `radius-md`, `shadow-tip`. It opens below the control, aligned to its right edge, 6px away. A disabled control shows no tooltip.
+""")
+
+# ── Pill ────────────────────────────────────────────────────────────────────
+C["Pill"] = (page("Status", 148, "Pill", """
+<div class="ds-stage ds-col">
+  <div class="ds-row">
+    <span class="pill pill-live"><span class="live-dot"></span>Live</span>
+    <span class="pill pill-idle">Not run yet</span>
+    <span class="pill pill-warn">Waiting</span>
+    <span class="pill pill-alert">Player error</span>
+  </div>
+  <div class="ds-row">
+    <span class="inline-flex items-center gap-2 rounded-md bg-alert px-2 py-1 font-sans text-xs font-bold tracking-wide text-abyss"><span class="live-dot text-abyss"></span>LIVE</span>
+  </div>
+</div>
+"""), """# Pill
+
+A status label: one or two words on a 10% tint of the status colour, with a 30% border. `.live-dot` adds a pulsing dot.
+
+## When to use
+
+- **`pill-live`** (`color-aqua`): streaming, connected, healthy. Add a `.live-dot`.
+- **`pill-idle`**: nothing happening yet ("Not run yet").
+- **`pill-warn`** (`color-warn`): waiting or needs attention ("Waiting").
+- **`pill-alert`** (`color-alert`): failed ("Player error").
+- **LIVE badge** (`.live-badge`): the only all-caps word in the product, over video: `color-abyss` on `color-alert`, 12px bold, with a dark live dot.
+
+## Markup
+
+```html
+<span class="pill pill-live"><span class="live-dot"></span>Live</span>
+<span class="pill pill-warn">Waiting</span>
+
+<!-- Over video -->
+<span class="inline-flex items-center gap-2 rounded-md bg-alert px-2 py-1 text-xs font-bold tracking-wide text-abyss">
+  <span class="live-dot text-abyss"></span>LIVE
+</span>
+```
+
+## Rules
+
+- A pill always has words; colour is never the only signal.
+- The live dot pulses a beacon ring every 2.4s; with reduced motion it stays still.
+- In light mode the dot inside `pill-live` is `#00A08E`, brighter than the text (it is a mark, not text).
+
+Contrast: in light mode `pill-live` text on its own tint is 3.97:1, under 4.5:1. That is the source value, kept and flagged; the other pills pass in both modes.
+""")
+
+# ── NavLink ─────────────────────────────────────────────────────────────────
+C["NavLink"] = (page("Navigation", 104, "NavLink", f"""
+<header class="flex h-16 items-center gap-3 border-b border-ice/[0.07] bg-abyss/85 px-4 backdrop-blur-md sm:gap-6 lg:px-6">
+  <nav aria-label="Main" class="flex gap-1 self-stretch">
+    <a href="#" class="nav-link">Pilot</a>
+    <a href="#" class="nav-link" aria-current="page">Fleet</a>
+    <a href="#" class="nav-link">Vision</a>
+  </nav>
+</header>
+"""), """# NavLink
+
+The main navigation in the app header: full-height links, the current page in full-strength text with a 2px underline on the header's bottom edge.
+
+## When to use
+
+Only for the top-level product areas: Pilot, Fleet, Vision. Use the short labels at every width. For switching views inside a page, use **Tab**.
+
+## Markup
+
+```html
+<header class="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-ice/[0.07] bg-abyss/85 px-4 backdrop-blur-md sm:gap-6 lg:px-6">
+  <!-- logo -->
+  <nav aria-label="Main" class="flex gap-1 self-stretch">
+    <a href="/pilot" class="nav-link">Pilot</a>
+    <a href="/fleet" class="nav-link" aria-current="page">Fleet</a>
+    <a href="/vision" class="nav-link">Vision</a>
+  </nav>
+</header>
+```
+
+## The consumer provides
+
+The header (64px, `size-header`), and `aria-current="page"` on the current link. Most routers can set it for you: React Router `NavLink` and Vue Router `RouterLink` add it on their own, and Angular's `routerLinkActive` does with `ariaCurrentWhenActive="page"`. In SvelteKit, Astro or plain HTML, set it from the current URL.
+
+## Look
+
+16px medium, `color-ice` at 60% (light 72%). Hover: full text and a 20% underline. Current: full text, underline `color-electric` (dark) or `color-sea` (light). Focus outline sits inside the link.
+""")
+
+# ── Tab ─────────────────────────────────────────────────────────────────────
+C["Tab"] = (page("Navigation", 92, "Tab", """
+<div class="ds-stage">
+  <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
+    <button type="button" role="tab" class="tab" aria-selected="false">Stream</button>
+    <button type="button" role="tab" class="tab" aria-selected="false">Results <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">2</span></button>
+    <button type="button" role="tab" class="tab" aria-selected="true">Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span></button>
+  </div>
+</div>
+""", script="""
+document.querySelectorAll('[role=tab]').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelectorAll('[role=tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+  });
+});
+"""), """# Tab
+
+Switches between views of one panel: a row of text tabs on a hairline, the selected tab underlined.
+
+## When to use
+
+Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) and the run panel (Stream, Results, Log). Not for page navigation (use **NavLink**).
+
+## Markup
+
+```html
+<div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
+  <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="run-stream">Stream</button>
+  <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="run-log">
+    Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span>
+  </button>
+</div>
+<div id="run-log" role="tabpanel">…</div>
+```
+
+## The consumer provides
+
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a mono 11px chip after the label.
+
+## Look
+
+14px medium, `color-ice` at 55% (light 68%); hover and selected at full strength. The selected underline is 2px, `color-electric` in dark mode and `color-sea` in light, sitting on the list's bottom hairline.
+""")
+
+# ── Toggle ──────────────────────────────────────────────────────────────────
+C["Toggle"] = (page("Actions", 92, "Toggle", """
+<div class="ds-stage ds-row" style="gap:24px">
+  <button type="button" role="switch" aria-checked="false" aria-label="Face detection" class="toggle"><span aria-hidden="true" class="toggle-knob"></span><span class="toggle-off" aria-hidden="true">Off</span><span class="toggle-on" aria-hidden="true">On</span></button>
+  <button type="button" role="switch" aria-checked="true" aria-label="Face detection" class="toggle"><span aria-hidden="true" class="toggle-knob"></span><span class="toggle-off" aria-hidden="true">Off</span><span class="toggle-on" aria-hidden="true">On</span></button>
+  <button type="button" role="switch" aria-checked="true" aria-label="Auto-run" class="toggle" data-tip="Auto-run: run the workflow after each change" data-tip-center><span aria-hidden="true" class="toggle-knob"></span>Auto</button>
+</div>
+""", script="""
+document.querySelectorAll('.toggle').forEach(function (t) {
+  t.addEventListener('click', function () { t.setAttribute('aria-checked', String(t.getAttribute('aria-checked') !== 'true')); });
+});
+"""), """# Toggle
+
+An on/off switch with its label inside: a 24px pill whose knob slides across and turns `color-aqua` when on.
+
+## When to use
+
+A setting that takes effect at once: Face detection On/Off, Vision Auto-run. For choices that need a Save, use a checkbox in a form instead.
+
+## Markup
+
+```html
+<!-- On / Off label -->
+<button type="button" role="switch" aria-checked="false" aria-label="Face detection" class="toggle">
+  <span aria-hidden="true" class="toggle-knob"></span>
+  <span class="toggle-off" aria-hidden="true">Off</span><span class="toggle-on" aria-hidden="true">On</span>
+</button>
+
+<!-- Named setting, explained by a tooltip -->
+<button type="button" role="switch" aria-checked="true" aria-label="Auto-run" class="toggle"
+        data-tip="Auto-run: run the workflow after each change">
+  <span aria-hidden="true" class="toggle-knob"></span>Auto
+</button>
+```
+
+## The consumer provides
+
+`role="switch"`, `aria-checked`, an accessible name (`aria-label` when the visible label is just On/Off), and the click handler that flips `aria-checked`.
+
+Contrast: in light mode the "On" label (`color-abyss` on `color-aqua`) is 3.99:1, under 4.5:1 for 11px text. That is the source value, kept and flagged; dark mode is 7.4:1.
+""")
+
+# ── ModeSwitch ──────────────────────────────────────────────────────────────
+C["ModeSwitch"] = (page("Actions", 88, "ModeSwitch", f"""
+<div class="ds-stage ds-row">
+  <div class="mode-switch" role="group" aria-label="Colour mode">
+    <button type="button" data-set-mode="light" aria-pressed="false" aria-label="Light mode">{SUN4}</button>
+    <button type="button" data-set-mode="dark" aria-pressed="true" aria-label="Dark mode">{MOON4}</button>
+  </div>
+</div>
+""", script="""
+var b = document.querySelectorAll('[data-set-mode]');
+b.forEach(function (x) {
+  x.addEventListener('click', function () { b.forEach(function (o) { o.setAttribute('aria-pressed', String(o === x)); }); });
+});
+"""), """# ModeSwitch
+
+The light/dark switch: two round icon buttons in a pill, the current mode pressed.
+
+## When to use
+
+In the app header (and at the top of the login panel). One per screen area; any number of switches stay in step.
+
+## Markup
+
+```html
+<div class="mode-switch mode-switch-compact" role="group" aria-label="Colour mode">
+  <button type="button" data-set-mode="light" aria-pressed="false" aria-label="Light mode" data-tip="Light mode">…sun…</button>
+  <button type="button" data-set-mode="dark" aria-pressed="true" aria-label="Dark mode" data-tip="Dark mode">…moon…</button>
+</div>
+```
+
+## The consumer provides
+
+Nothing else: `js/color-mode.js` runs every switch on the page. It sets `data-color-mode` on `<html>`, saves the choice (`airov.colorMode`), updates `aria-pressed` on every switch and the `theme-color` meta. See **Dark and light mode**.
+
+## Look
+
+Dark: the pressed button gets a 10% `color-ice` fill. Light: the pressed button is `color-sea` with a white icon. `mode-switch-compact` (header on phones, under 640px) hides the pressed button, leaving one button for the other mode.
+""")
+
+# ── ProfileDropdown: the account button and the menu it opens (platform's app-user-menu) ──
+C["ProfileDropdown"] = (page("Navigation", 300, "Profile dropdown", f"""
+<div class="ds-stage">
+  <div class="ml-auto w-64">
+    <div class="flex justify-end">
+      <button type="button" class="user-chip" aria-haspopup="menu" aria-expanded="true" aria-controls="pd-menu">
+        <span class="grid size-7 shrink-0 place-items-center rounded-full bg-sea text-xs font-semibold text-white" aria-hidden="true">AR</span>
+        <span class="max-w-32 truncate text-sm font-medium">Aisha Rahman</span>
+        {CHEVRON_UI}
+      </button>
+    </div>
+    <div id="pd-menu" class="menu mt-2 w-64" role="menu" aria-label="Account">
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
+        <dt class="text-xs text-ice/55">Name</dt>
+        <dd class="truncate text-sm font-semibold">Aisha Rahman</dd>
+        <dt class="text-xs text-ice/55">Role</dt>
+        <dd><span class="inline-flex items-center gap-1.5 rounded-md border border-ice/10 bg-ice/[0.05] px-2 py-0.5 text-xs font-medium text-ice/85">Pilot</span></dd>
+      </dl>
+      <div class="h-px bg-ice/[0.08]" role="separator"></div>
+      <div class="p-1.5">
+        <button type="button" role="menuitem" class="menu-item">{LOGOUT4}Log out</button>
+      </div>
+    </div>
+  </div>
+</div>
+"""), """# ProfileDropdown
+
+The account button at the right of the app header, and the menu it opens with the operator's name, role and Log out. The button shows an initials avatar, the operator's name and a chevron. The menu (`role="menu"`) sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms.
+
+## Markup
+
+```html
+<div class="relative">
+  <button type="button" class="user-chip" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
+    <span class="grid size-7 place-items-center rounded-full bg-sea text-xs font-semibold text-white" aria-hidden="true">AR</span>
+    <span class="hidden max-w-32 truncate text-sm font-medium md:block">Aisha Rahman</span>
+    <span class="sr-only md:hidden">Account menu</span>
+    <svg class="chevron hidden size-4 text-ice/50 sm:block" …>…</svg>
+  </button>
+  <div id="user-menu" class="menu absolute top-full right-0 z-50 mt-2 w-64" role="menu" aria-label="Account" tabindex="-1" hidden>
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">…</dl>
+    <div class="h-px bg-ice/[0.08]" role="separator"></div>
+    <div class="p-1.5">
+      <button type="button" role="menuitem" class="menu-item"><svg class="size-4" …>…</svg>Log out</button>
+    </div>
+  </div>
+</div>
+```
+
+## The consumer provides
+
+The operator's initials, name and role; `aria-expanded` on the button kept in step with the menu; and keyboard behaviour: arrow keys move between items, Escape and an outside click close the menu and return focus to the button. Any headless menu does this for you: Radix or Headless UI (React), Headless UI (Vue), Angular CDK Menu, or a few lines of plain JavaScript.
+
+## Responsive
+
+The button is the same height as the mode switch (34px). Under 768px only the avatar shows (the name moves into the menu); the chevron hides under 640px. The chevron turns 180° while the menu is open.
+
+## Menu items
+
+`.menu-item`: 14px medium, `color-ice` at 80% (light 85%), a 16px icon first, 6% fill on hover, 8% on keyboard focus. Keep the menu to a handful of items.
+
+## Other dropdowns
+
+The same `.menu` and `.menu-item` classes make AIROV's other dropdowns, such as the Vision workflow type and the Fleet filters. For a choice inside one, use `role="menuitemradio"` (one of several) or `role="menuitemcheckbox"` (any number, as in the Fleet filters) with `aria-checked`, and show the state with a tick that is only visible when checked:
+
+```html
+<button type="button" role="menuitemradio" aria-checked="true" class="menu-item">
+  <svg class="size-4 shrink-0 text-electric light:text-sea" …>…tick…</svg>
+  <span class="truncate">Pipeline inspection</span>
+</button>
+<button type="button" role="menuitemradio" aria-checked="false" class="menu-item">
+  <svg class="invisible size-4 shrink-0 text-electric light:text-sea" …>…tick…</svg>
+  <span class="truncate">Seabed survey</span>
+</button>
+```
+""")
+
+# ── Dialog ──────────────────────────────────────────────────────────────────
+C["Dialog"] = (page("Surfaces", 300, "Dialog", """
+<div class="grid min-h-[300px] place-items-center p-6 ds-backdrop">
+  <div class="dialog" role="dialog" aria-labelledby="end-title">
+    <form method="dialog" class="p-6">
+      <h2 id="end-title" class="text-lg font-semibold">End this session?</h2>
+      <p class="mt-2 text-sm leading-relaxed text-ice/65">Your stream stops for everyone watching and this stream key stops working. You can start a new session at any time.</p>
+      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button value="cancel" class="btn btn-secondary">Keep streaming</button>
+        <button value="end" class="btn btn-danger">End session</button>
+      </div>
+    </form>
+  </div>
+</div>
+"""), """# Dialog
+
+A modal on `color-trench` (`radius-2xl`, `shadow-dialog`, up to 32rem wide) over a dimmed, blurred page.
+
+## When to use
+
+Confirm something that can't be undone ("End this session?"), or a short focused task (Register a face). Not for messages that need no decision (use **Toast**).
+
+## Markup
+
+```html
+<dialog class="dialog" aria-labelledby="end-title">
+  <form method="dialog" class="p-6">
+    <h2 id="end-title" class="text-lg font-semibold">End this session?</h2>
+    <p class="mt-2 text-sm leading-relaxed text-ice/65">Your stream stops for everyone watching and this stream key stops working. You can start a new session at any time.</p>
+    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <button value="cancel" class="btn btn-secondary" autofocus>Keep streaming</button>
+      <button value="end" class="btn btn-danger">End session</button>
+    </div>
+  </form>
+</dialog>
+```
+
+## The consumer provides
+
+Opening it with `showModal()`, a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+
+## Backdrop
+
+`color-abyss` at 72% with a 4px blur; light mode navy at 32%.
+""")
+
+# ── Toast ───────────────────────────────────────────────────────────────────
+C["Toast"] = (page("Status", 228, "Toast", f"""
+<div class="ds-stage ds-col" style="align-items:center">
+  <div class="flex max-w-md items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice shadow-2xl shadow-shade/40 backdrop-blur" role="status">{sized(TICK, 'mt-px size-4 shrink-0 text-aqua')}<span>Workflow saved</span></div>
+  <div class="flex max-w-md items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice shadow-2xl shadow-shade/40 backdrop-blur" role="status">{sized(INFO, 'mt-px size-4 shrink-0 text-electric')}<span>Your encoder connected. You're live.</span></div>
+  <div class="flex max-w-md items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice shadow-2xl shadow-shade/40 backdrop-blur" role="status">{sized(ALERT, 'mt-px size-4 shrink-0 text-alert')}<span>Can't reach the media server</span></div>
+</div>
+"""), """# Toast
+
+A short message that confirms something happened, at the bottom centre of the screen; it leaves by itself after 3.2s.
+
+## When to use
+
+Results of the operator's own actions ("Workflow saved"), and background events worth a glance. Never for errors that need a decision (use **Dialog**) or that belong to a field (use the field's error).
+
+## Tones
+
+`toast-info` (`color-electric` icon), `toast-success` (`color-aqua` tick), `toast-alert` (`color-alert` icon). The text stays `color-ice`; only the icon carries the tone.
+
+## Markup
+
+```html
+<div class="pointer-events-none fixed inset-x-4 bottom-6 z-[100] flex flex-col items-center gap-2" role="status" aria-live="polite">
+  <div class="flex max-w-md items-start gap-3 rounded-xl border border-ice/10 bg-hull/95 px-4 py-3 text-sm text-ice shadow-2xl shadow-shade/40 backdrop-blur">
+    <svg class="mt-px size-4 shrink-0 text-aqua" …>…</svg><span>Workflow saved</span>
+  </div>
+</div>
+```
+
+## The consumer provides
+
+One outlet per page (`role="status"`, `aria-live="polite"`) and a `toast(message, { tone, duration })` call: a small toast helper or service in whatever framework you use. Toasts rise 8px and fade in over 300ms.
+
+Toasts are built from utilities only; there is no component class.
+""")
+
+# Components that were merged into others: their old folders go
+RETIRED = ["UserChip", "Menu"]   # now ProfileDropdown
+for name in RETIRED:
+    old = ROOT / name
+    if old.is_dir():
+        try: shutil.rmtree(old); print(f"components: removed {name}/ (now part of another component)")
+        except OSError: print(f"NOTE  source/components/{name}/ is no longer used: delete it")
+for name, (preview, readme) in C.items():
+    d = ROOT / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "preview.html").write_text(preview)
+    (d / "README.md").write_text(readme)
+print(len(C), "components")
