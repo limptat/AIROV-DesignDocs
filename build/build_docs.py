@@ -385,7 +385,7 @@ GUIDE = {m.group(1).strip(): m.group(2) for m in re.finditer(r"^## (.+?)\n(.*?)(
 # Overview
 cover = (DS / "components/Cover/preview.html").read_text()
 cover_svg = re.sub(r"<!--.*?-->", "", re.search(r"<svg.*?</svg>", cover, re.S).group(0), flags=re.S).replace('width="480" height="288"', 'aria-hidden="true"')
-CARDS = [("colour", "Foundations", "Colour, type, spacing, size and radius, dark and light mode, the logo and shadows."),
+CARDS = [("colour", "Foundations", "Colour, type, spacing, size and radius, dark and light mode, and shadows."),
          ("c-button", "Components", "Buttons, icons, states and every other component, live, with code for every framework in the menu, its Tailwind source and plain CSS."),
          ("claude", "Build with Claude", "Give Claude these docs, then ask for the AIROV page you need."),
          ("token-files", "Reference", "Every file in the AIROV Design Kit, and which tokens each component class uses.")]
@@ -625,7 +625,7 @@ page("states", "Components", "States", "Hover, focus, current, disabled, invalid
     sec("states", "Rules", md(GUIDE["States"])),
     sec("states", "Try them", '<p class="ex-hint">Tab through with the keyboard to see the focus outline.</p><figure class="example"><div class="ex-preview stripes"><div class="ds-stage ds-row"><button type="button" class="btn btn-primary">Go live</button><button type="button" class="btn btn-secondary">Keep streaming</button><button type="button" class="btn btn-primary" disabled>Publish</button><input class="field" style="width:200px" aria-invalid="true" aria-label="Operator name" placeholder="Operator name"><button type="button" role="switch" aria-checked="true" aria-label="Face detection" class="toggle"><span aria-hidden="true" class="toggle-knob"></span><span class="toggle-off" aria-hidden="true">Off</span><span class="toggle-on" aria-hidden="true">On</span></button></div></div></figure>'),
 ])
-page("logo", "Foundations", "Logo", "The wordmark, the app icon and the A symbol, for every ground. Each file comes as SVG and PNG.", [sec("logo", "Rules", md(GUIDE["Logo"]))] + logo_secs)
+page("logo", "Getting started", "Logo", "The wordmark, the app icon and the A symbol, for every ground. Each file comes as SVG and PNG.", [sec("logo", "Rules", md(GUIDE["Logo"]))] + logo_secs)
 ICON_EX = '<button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy stream key" data-tip="Copy stream key">\n  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"\n       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\n    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>\n    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>\n  </svg>\n</button>'
 page("icons", "Components", "Icons", "Line icons on a 24px grid, drawn inline so they take the text colour.", [sec("icons", "Rules", md(GUIDE["Iconography"])), sec("icons", "Example", code_window([("HTML", "html", ICON_EX)])),
     sec("icons", "Open source", "<p>AIROV's icons come from " + ext("https://lucide.dev", "Lucide") + ", an open-source icon set, drawn inline as SVG. "
@@ -763,8 +763,8 @@ page("class-reference", "Reference", "Class reference", "Which tokens each compo
 # screens use each component and token (counted in the prototype), with Colour ahead of Spacing because spacing is
 # Tailwind's standard scale while the colours are AIROV's own. A page not listed here goes last in its group, with a NOTE.
 GROUP_ORDER = ["Getting started", "Foundations", "Components", "Reference"]
-NAV_ORDER = ["overview", "claude",
-             "colour", "typography", "spacing", "size", "radius", "colour-mode", "logo", "shadow",
+NAV_ORDER = ["overview", "logo", "claude",
+             "colour", "typography", "spacing", "size", "radius", "colour-mode", "shadow",
              "c-button", "icons", "states", "c-tooltip", "c-toast", "c-panel", "c-tab", "c-navlink", "c-field", "c-pill",
              "c-dialog", "c-modeswitch", "c-profiledropdown", "c-toggle", "c-valuebox",
              "token-files", "class-reference"]
