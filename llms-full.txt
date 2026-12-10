@@ -6,7 +6,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 
 ## Rules for building AIROV screens
 
-- Build screens from AIROV's component classes: `.btn`, `[data-tip]`, `.toast`, `.panel`, `.tab`, `.nav-link`, `.field`, `.pill`, `.dialog`, `.mode-switch`, `.user-chip`, `.menu`, `.toggle`, `.value-box`. Use the markup each component gives, add its variant class where it has them (for example `btn-primary`), and don't restyle the classes or rebuild them from utilities.
+- Build screens from AIROV's component classes: `.btn`, `[data-tip]`, `.toast`, `.panel`, `.tab`, `.nav-link`, `.field`, `.pill`, `.dialog`, `.mode-switch`, `.user-chip`, `.menu`, `.toggle`, `.value-box`, `.switch`, `.progress`, `.range`. Use the markup each component gives, add its variant class where it has them (for example `btn-primary`), and don't restyle the classes or rebuild them from utilities.
 - Take every colour from the AIROV tokens: as Tailwind utilities (`bg-abyss`, `bg-trench`, `text-ice/70`, `border-ice/10`, `bg-sea`) or as CSS variables (`var(--color-trench)`). Never use Tailwind's default palette (`blue-500`, `gray-800`) or a hex value of your own.
 - Spacing, sizes and corners use Tailwind's standard scale on a 4px grid, as the tokens list. Controls are 40px tall (`h-10`), 32px in dense toolbars, 48px only for the one main action of an empty state.
 - Archivo (`font-sans`) for everything you read; JetBrains Mono (`font-mono`) for machine values: stream keys, IDs, addresses, telemetry, counters.
@@ -619,6 +619,88 @@ Server addresses, stream keys, session IDs, stream names: anything the operator 
 #### The consumer provides
 
 A label, the value, and the buttons. Secrets (stream keys) are hidden by default with a Show button (`aria-pressed`). Long keys wrap with `break-all`; addresses truncate. After a copy, the icon turns into a `color-aqua` tick for 1.6s and the label and tooltip say "Copied".
+
+### Switch
+
+A compact on/off control for a list of settings: a 32 × 18 track whose knob slides right and turns the track `color-sea` when on. The row's own text names it.
+
+#### When to use
+
+Many settings in one list, each taking effect at once, such as the Fleet viewer's **Map layers**. For a single live process with its state written inside (Face detection On/Off, Vision Auto), use **Toggle**, which turns aqua. For a choice that waits for Save, use a checkbox in a form.
+
+#### Markup
+
+```html
+<div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]">
+  <button type="button" role="switch" aria-checked="true" class="switch"
+          aria-labelledby="layer-ais" aria-describedby="layer-ais-hint"></button>
+  <span class="min-w-0 flex-1 leading-tight">
+    <span id="layer-ais" class="block truncate text-sm font-medium">AIS vessels</span>
+    <span id="layer-ais-hint" class="mt-0.5 block truncate text-xs text-ice/50">Ship positions, moving along their routes</span>
+  </span>
+  <span class="shrink-0 font-mono text-xs text-ice/55">640</span>
+</div>
+```
+
+Group rows under a `.group-label` (11px, uppercase, 0.12em tracking, `color-ice` at 45%), such as *Survey*, *Maritime* or *Display*.
+
+#### The consumer provides
+
+`role="switch"`, `aria-checked` kept in step, the name through `aria-labelledby` (and a hint through `aria-describedby`), and the click handler. Let the whole row toggle the switch, not only the track. Remember the choices if they should outlast the visit.
+
+#### Look
+
+Off: a 10% `color-ice` track with a 15% border and an 80% `color-ice` knob. On: `color-sea` track and border with a white knob; hover lightens the blue. The knob slides in 150ms (none with reduced motion). Focus shows the 2px Electric Cyan outline.
+
+### Progress
+
+A 6px bar that fills to show how far something has got: a folder syncing, the overall sync, an upload.
+
+#### Markup
+
+```html
+<div class="progress" role="progressbar" aria-label="ROV recordings"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+  <span style="width: 64%"></span>
+</div>
+
+<!-- Finished, paused or failed -->
+<div class="progress" data-tone="done">…</div>
+<div class="progress" data-tone="warn">…</div>
+<div class="progress" data-tone="alert">…</div>
+```
+
+#### Tones
+
+| Tone | Fill | Means |
+| --- | --- | --- |
+| (none) | `color-electric` (dark), `color-sea` (light) | In progress |
+| `done` | `color-aqua` | Complete, up to date |
+| `warn` | `color-warn` | Paused or waiting |
+| `alert` | `color-alert` | Failed |
+
+#### The consumer provides
+
+The width of the inner `span` (0–100%), `aria-valuenow` kept in step, and an accessible name. Put the number or state in text beside the bar too, such as *Syncing · 64%*: the bar alone isn't enough. The fill eases to its new width over 700ms (none with reduced motion).
+
+### Range
+
+A slider for a value on a scale, such as the opacity of seabed mosaics on the Fleet globe. A 6px track filled in `color-sea` up to the thumb, and a 16px Sea Blue thumb with a white ring.
+
+#### Markup
+
+```html
+<label class="flex items-center gap-3 text-xs text-ice/60">
+  <span class="shrink-0">Opacity</span>
+  <input type="range" class="range" min="10" max="100" step="5" value="70"
+         style="--value: 66.7%" aria-label="Mosaic opacity" />
+  <span class="w-9 shrink-0 text-right font-mono text-ice/70">70%</span>
+</label>
+```
+
+#### The consumer provides
+
+`--value`, the filled share of the track, kept in step on `input`: `(value − min) / (max − min) × 100%`. Show the current value as text beside the slider, in mono. The native input gives keyboard support (arrow keys, Home, End).
 
 ## Class reference
 

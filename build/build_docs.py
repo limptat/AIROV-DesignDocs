@@ -559,17 +559,17 @@ page("shadow", "Foundations", "Shadow", md_inline(T["shadow"]["note"]) + " Switc
 ])
 
 # Components
-ORDER = ["Button", "Tooltip", "Toast", "Panel", "Tab", "NavLink", "Field", "Pill", "Dialog", "ModeSwitch", "ProfileDropdown", "Toggle", "ValueBox"]
+ORDER = ["Button", "Tooltip", "Toast", "Panel", "Tab", "NavLink", "Field", "Pill", "Dialog", "ModeSwitch", "ProfileDropdown", "Toggle", "ValueBox", "Switch", "Progress", "Range"]
 LABEL = {"ModeSwitch": "Mode switch", "ValueBox": "Value box", "NavLink": "Nav link", "ProfileDropdown": "Profile dropdown"}
-KEYS = {"Button": [".btn"], "Toggle": [".toggle", ".toggle-knob", ".toggle-on", ".toggle-off"], "ModeSwitch": [".mode-switch"], "Field": [".field", ".field-label", ".field-hint", ".field-error"],
+KEYS = {"Switch": [".switch", ".group-label"], "Progress": [".progress"], "Range": [".range"], "Button": [".btn"], "Toggle": [".toggle", ".toggle-knob", ".toggle-on", ".toggle-off"], "ModeSwitch": [".mode-switch"], "Field": [".field", ".field-label", ".field-hint", ".field-error"],
         "ValueBox": [".value-box"], "Pill": [".pill", ".pill-live", ".live-dot", ".live-badge", "airov-beacon"], "Toast": [".toast"], "NavLink": [".nav-link"], "Tab": [".tab"],
         "ProfileDropdown": [".user-chip", ".menu", ".menu-item", ".avatar"], "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"]}
-TWKEYS = {"Button": [".btn", ".btn-sm", ".btn-lg", ".btn-icon", ".btn-primary", ".btn-secondary", ".btn-ghost", ".btn-danger"],
+TWKEYS = {"Switch": [".switch", ".group-label"], "Progress": [".progress"], "Range": [".range"], "Button": [".btn", ".btn-sm", ".btn-lg", ".btn-icon", ".btn-primary", ".btn-secondary", ".btn-ghost", ".btn-danger"],
           "Toggle": [".toggle", ".toggle-knob", ".toggle-on", ".toggle-off"], "ModeSwitch": [".mode-switch", ".mode-switch-compact"],
           "Field": [".field", ".field-label"], "ValueBox": [".value-box"], "Pill": [".pill", ".pill-live", ".pill-idle", ".pill-warn", ".pill-alert", ".live-dot"],
           "NavLink": [".nav-link"], "Tab": [".tab"], "ProfileDropdown": [".user-chip", ".chevron", ".menu", ".menu-item"],
           "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"]}
-HINT = {"Button": "Hover, press and tab through the buttons.", "Toggle": "Click a switch to turn it on or off.", "ModeSwitch": "Click the sun or the moon: it switches this whole page.",
+HINT = {"Switch": "Click a row to turn its layer on or off.", "Progress": "Each tone shows a different state.", "Range": "Drag the thumb, or use the arrow keys.", "Button": "Hover, press and tab through the buttons.", "Toggle": "Click a switch to turn it on or off.", "ModeSwitch": "Click the sun or the moon: it switches this whole page.",
         "Field": "Click into a field to see its focus ring.", "ValueBox": "Hover the icon buttons to see their tooltips.", "Pill": "The live dot pulses unless reduced motion is on.",
         "NavLink": "Hover a link, or click one to make it current.", "Tab": "Click a tab to select it.", "ProfileDropdown": "Click the button to close and open the menu.", "Tooltip": "Both tooltips are shown open here.",
         "Dialog": "Shown in place here; in the app it opens over a dimmed page."}
@@ -766,7 +766,7 @@ GROUP_ORDER = ["Getting started", "Foundations", "Components", "Reference"]
 NAV_ORDER = ["overview", "logo", "claude",
              "colour", "typography", "spacing", "size", "radius", "colour-mode", "shadow",
              "c-button", "icons", "states", "c-tooltip", "c-toast", "c-panel", "c-tab", "c-navlink", "c-field", "c-pill",
-             "c-dialog", "c-modeswitch", "c-profiledropdown", "c-toggle", "c-valuebox",
+             "c-dialog", "c-modeswitch", "c-profiledropdown", "c-toggle", "c-valuebox", "c-switch", "c-progress", "c-range",
              "token-files", "class-reference"]
 for q in PAGES:
     if q["id"] not in NAV_ORDER: print(f"NOTE  page {q['id']} has no place in NAV_ORDER (build_docs.py): it goes last in {q['group']}")

@@ -654,6 +654,140 @@ One outlet per page (`role="status"`, `aria-live="polite"`) and a `toast(message
 Toasts are built from utilities only; there is no component class.
 """)
 
+# ── Switch (compact on/off for lists of settings, e.g. Fleet › Map layers) ──
+C["Switch"] = (page("Actions", 196, "Switch", """
+<div class="ds-stage" style="max-width:340px">
+  <div class="rounded-2xl border border-ice/10 bg-abyss/85 px-2 pt-1 pb-2">
+    <p class="group-label px-2 pt-2 pb-1">Maritime</p>
+    <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row>
+      <button type="button" role="switch" aria-checked="true" class="switch" aria-labelledby="sw-ais" aria-describedby="sw-ais-hint"></button>
+      <span class="min-w-0 flex-1 leading-tight"><span id="sw-ais" class="block truncate text-sm font-medium">AIS vessels</span><span id="sw-ais-hint" class="mt-0.5 block truncate text-xs text-ice/50">Ship positions, moving along their routes</span></span>
+      <span class="shrink-0 font-mono text-xs text-ice/55">640</span>
+    </div>
+    <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row>
+      <button type="button" role="switch" aria-checked="false" class="switch" aria-labelledby="sw-cables" aria-describedby="sw-cables-hint"></button>
+      <span class="min-w-0 flex-1 leading-tight"><span id="sw-cables" class="block truncate text-sm font-medium">Submarine cables</span><span id="sw-cables-hint" class="mt-0.5 block truncate text-xs text-ice/50">Fibre routes on the seabed</span></span>
+      <span class="shrink-0 font-mono text-xs text-ice/55">13</span>
+    </div>
+  </div>
+</div>
+""", script="""
+document.querySelectorAll('[data-row]').forEach(function (row) {
+  row.addEventListener('click', function () {
+    var s = row.querySelector('.switch');
+    s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'));
+  });
+});
+"""), """# Switch
+
+A compact on/off control for a list of settings: a 32 × 18 track whose knob slides right and turns the track `color-sea` when on. The row's own text names it.
+
+## When to use
+
+Many settings in one list, each taking effect at once, such as the Fleet viewer's **Map layers**. For a single live process with its state written inside (Face detection On/Off, Vision Auto), use **Toggle**, which turns aqua. For a choice that waits for Save, use a checkbox in a form.
+
+## Markup
+
+```html
+<div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]">
+  <button type="button" role="switch" aria-checked="true" class="switch"
+          aria-labelledby="layer-ais" aria-describedby="layer-ais-hint"></button>
+  <span class="min-w-0 flex-1 leading-tight">
+    <span id="layer-ais" class="block truncate text-sm font-medium">AIS vessels</span>
+    <span id="layer-ais-hint" class="mt-0.5 block truncate text-xs text-ice/50">Ship positions, moving along their routes</span>
+  </span>
+  <span class="shrink-0 font-mono text-xs text-ice/55">640</span>
+</div>
+```
+
+Group rows under a `.group-label` (11px, uppercase, 0.12em tracking, `color-ice` at 45%), such as *Survey*, *Maritime* or *Display*.
+
+## The consumer provides
+
+`role="switch"`, `aria-checked` kept in step, the name through `aria-labelledby` (and a hint through `aria-describedby`), and the click handler. Let the whole row toggle the switch, not only the track. Remember the choices if they should outlast the visit.
+
+## Look
+
+Off: a 10% `color-ice` track with a 15% border and an 80% `color-ice` knob. On: `color-sea` track and border with a white knob; hover lightens the blue. The knob slides in 150ms (none with reduced motion). Focus shows the 2px Electric Cyan outline.
+""")
+
+# ── Progress (sync folders, overall sync) ────────────────────────────────────
+C["Progress"] = (page("Status", 170, "Progress", """
+<div class="ds-stage ds-col" style="max-width:420px">
+  <div><div class="flex justify-between text-[13px]"><span>ROV recordings</span><span class="font-mono text-ice/60">64%</span></div>
+    <div class="progress mt-2" role="progressbar" aria-label="ROV recordings" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><span style="width:64%"></span></div></div>
+  <div><div class="flex justify-between text-[13px]"><span>Vision results</span><span class="font-mono text-ice/60">Up to date</span></div>
+    <div class="progress mt-2" data-tone="done" role="progressbar" aria-label="Vision results" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span style="width:100%"></span></div></div>
+  <div><div class="flex justify-between text-[13px]"><span>Model weights</span><span class="font-mono text-ice/60">Paused · 37%</span></div>
+    <div class="progress mt-2" data-tone="warn" role="progressbar" aria-label="Model weights" aria-valuemin="0" aria-valuemax="100" aria-valuenow="37"><span style="width:37%"></span></div></div>
+</div>
+"""), """# Progress
+
+A 6px bar that fills to show how far something has got: a folder syncing, the overall sync, an upload.
+
+## Markup
+
+```html
+<div class="progress" role="progressbar" aria-label="ROV recordings"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+  <span style="width: 64%"></span>
+</div>
+
+<!-- Finished, paused or failed -->
+<div class="progress" data-tone="done">…</div>
+<div class="progress" data-tone="warn">…</div>
+<div class="progress" data-tone="alert">…</div>
+```
+
+## Tones
+
+| Tone | Fill | Means |
+| --- | --- | --- |
+| (none) | `color-electric` (dark), `color-sea` (light) | In progress |
+| `done` | `color-aqua` | Complete, up to date |
+| `warn` | `color-warn` | Paused or waiting |
+| `alert` | `color-alert` | Failed |
+
+## The consumer provides
+
+The width of the inner `span` (0–100%), `aria-valuenow` kept in step, and an accessible name. Put the number or state in text beside the bar too, such as *Syncing · 64%*: the bar alone isn't enough. The fill eases to its new width over 700ms (none with reduced motion).
+""")
+
+# ── Range (opacity of seabed mosaics, thresholds) ────────────────────────────
+C["Range"] = (page("Forms", 96, "Range", """
+<div class="ds-stage" style="max-width:340px">
+  <label class="flex items-center gap-3 text-xs text-ice/60">
+    <span class="shrink-0">Opacity</span>
+    <input type="range" class="range" min="10" max="100" step="5" value="70" style="--value:66.7%" aria-label="Mosaic opacity" data-range />
+    <span class="w-9 shrink-0 text-right font-mono text-ice/70" data-range-value>70%</span>
+  </label>
+</div>
+""", script="""
+var r = document.querySelector('[data-range]'), out = document.querySelector('[data-range-value]');
+r.addEventListener('input', function () {
+  r.style.setProperty('--value', ((r.value - r.min) / (r.max - r.min)) * 100 + '%');
+  out.textContent = r.value + '%';
+});
+"""), """# Range
+
+A slider for a value on a scale, such as the opacity of seabed mosaics on the Fleet globe. A 6px track filled in `color-sea` up to the thumb, and a 16px Sea Blue thumb with a white ring.
+
+## Markup
+
+```html
+<label class="flex items-center gap-3 text-xs text-ice/60">
+  <span class="shrink-0">Opacity</span>
+  <input type="range" class="range" min="10" max="100" step="5" value="70"
+         style="--value: 66.7%" aria-label="Mosaic opacity" />
+  <span class="w-9 shrink-0 text-right font-mono text-ice/70">70%</span>
+</label>
+```
+
+## The consumer provides
+
+`--value`, the filled share of the track, kept in step on `input`: `(value − min) / (max − min) × 100%`. Show the current value as text beside the slider, in mono. The native input gives keyboard support (arrow keys, Home, End).
+""")
+
 # Components that were merged into others: their old folders go
 RETIRED = ["UserChip", "Menu"]   # now ProfileDropdown
 for name in RETIRED:
