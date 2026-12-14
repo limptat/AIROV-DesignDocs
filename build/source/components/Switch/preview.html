@@ -1,10 +1,19 @@
-<!-- @dsCard group="Actions" height=196 -->
+<!-- @dsCard group="Actions" height=330 -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Switch — preview</title></head>
 <body>
 <div class="ds-stage" style="max-width:340px">
   <div class="rounded-2xl border border-ice/10 bg-abyss/85 px-2 pt-1 pb-2">
+    <p class="group-label px-2 pt-2 pb-1">Sea &amp; weather</p>
+    <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row data-key="key-wind">
+      <button type="button" role="switch" aria-checked="true" class="switch" aria-labelledby="sw-wind" aria-describedby="sw-wind-hint"></button>
+      <span class="min-w-0 flex-1 leading-tight"><span id="sw-wind" class="block truncate text-sm font-medium">Wind</span><span id="sw-wind-hint" class="mt-0.5 block truncate text-xs text-ice/50">Surface wind, GFS model · every 3 h</span></span>
+    </div>
+    <div id="key-wind" class="mb-2 ml-[1.375rem] border-l border-ice/10 py-1 pr-2 pl-3" aria-label="Wind speed key">
+      <span class="block h-1.5 rounded-full" style="background:linear-gradient(90deg, rgba(234,242,245,0.55), rgba(0,204,255,1), rgba(245,181,68,1))"></span>
+      <span class="mt-1 flex justify-between font-mono text-[11px] text-ice/55"><span>Calm</span><span>15 kn</span><span>30 kn +</span></span>
+    </div>
     <p class="group-label px-2 pt-2 pb-1">Maritime</p>
     <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row>
       <button type="button" role="switch" aria-checked="true" class="switch" aria-labelledby="sw-ais" aria-describedby="sw-ais-hint"></button>
@@ -22,7 +31,9 @@
 document.querySelectorAll('[data-row]').forEach(function (row) {
   row.addEventListener('click', function () {
     var s = row.querySelector('.switch');
-    s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'));
+    var on = s.getAttribute('aria-checked') !== 'true';
+    s.setAttribute('aria-checked', String(on));
+    if (row.dataset.key) document.getElementById(row.dataset.key).hidden = !on;
   });
 });
 </script>

@@ -10,11 +10,22 @@ A status label: one or two words on a 10% tint of the status colour, with a 30% 
 - **`pill-alert`** (`color-alert`): failed ("Player error").
 - **LIVE badge** (`.live-badge`): the only all-caps word in the product, over video: `color-abyss` on `color-alert`, 12px bold, with a dark live dot.
 
+## In the product
+
+- **Fleet status** in the app header, after the nav (from 1024px): `pill-live` with a live dot and the count (*27 live*), or `pill-idle` *No active streams* when nothing is streaming. It links to the Fleet viewer.
+- **On site** status on a vehicle card, compact (`h-6 px-2.5 text-xs`): *Within limits* (`pill-live`), *Near limit* (`pill-warn`, 80% of a launch and recovery limit or more) or *Over limit* (`pill-alert`). Its `title` lists the limits, and the value that sets the status takes the same colour.
+
 ## Markup
 
 ```html
 <span class="pill pill-live"><span class="live-dot"></span>Live</span>
 <span class="pill pill-warn">Waiting</span>
+
+<!-- Fleet status in the header: links to the Fleet viewer -->
+<a href="/fleet" class="pill pill-live"><span class="live-dot"></span>27 live</a>
+
+<!-- Compact, on a card -->
+<span class="pill pill-alert h-6 px-2.5 text-xs" title="Launch and recovery limits: waves 2.5 m, wind 30 kn, current 2 kn">Over limit</span>
 
 <!-- Over video -->
 <span class="inline-flex items-center gap-2 rounded-md bg-alert px-2 py-1 text-xs font-bold tracking-wide text-abyss">

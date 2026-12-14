@@ -286,13 +286,20 @@ Every icon-only button gets one, with the same words as its `aria-label`. Also f
 """)
 
 # ── Pill ────────────────────────────────────────────────────────────────────
-C["Pill"] = (page("Status", 148, "Pill", """
+C["Pill"] = (page("Status", 196, "Pill", """
 <div class="ds-stage ds-col">
   <div class="ds-row">
     <span class="pill pill-live"><span class="live-dot"></span>Live</span>
     <span class="pill pill-idle">Not run yet</span>
     <span class="pill pill-warn">Waiting</span>
     <span class="pill pill-alert">Player error</span>
+  </div>
+  <div class="ds-row">
+    <span class="pill pill-live"><span class="live-dot"></span>27 live</span>
+    <span class="pill pill-idle">No active streams</span>
+    <span class="pill pill-live h-6 px-2.5 text-xs">Within limits</span>
+    <span class="pill pill-warn h-6 px-2.5 text-xs">Near limit</span>
+    <span class="pill pill-alert h-6 px-2.5 text-xs">Over limit</span>
   </div>
   <div class="ds-row">
     <span class="inline-flex items-center gap-2 rounded-md bg-alert px-2 py-1 font-sans text-xs font-bold tracking-wide text-abyss"><span class="live-dot text-abyss"></span>LIVE</span>
@@ -310,11 +317,22 @@ A status label: one or two words on a 10% tint of the status colour, with a 30% 
 - **`pill-alert`** (`color-alert`): failed ("Player error").
 - **LIVE badge** (`.live-badge`): the only all-caps word in the product, over video: `color-abyss` on `color-alert`, 12px bold, with a dark live dot.
 
+## In the product
+
+- **Fleet status** in the app header, after the nav (from 1024px): `pill-live` with a live dot and the count (*27 live*), or `pill-idle` *No active streams* when nothing is streaming. It links to the Fleet viewer.
+- **On site** status on a vehicle card, compact (`h-6 px-2.5 text-xs`): *Within limits* (`pill-live`), *Near limit* (`pill-warn`, 80% of a launch and recovery limit or more) or *Over limit* (`pill-alert`). Its `title` lists the limits, and the value that sets the status takes the same colour.
+
 ## Markup
 
 ```html
 <span class="pill pill-live"><span class="live-dot"></span>Live</span>
 <span class="pill pill-warn">Waiting</span>
+
+<!-- Fleet status in the header: links to the Fleet viewer -->
+<a href="/fleet" class="pill pill-live"><span class="live-dot"></span>27 live</a>
+
+<!-- Compact, on a card -->
+<span class="pill pill-alert h-6 px-2.5 text-xs" title="Launch and recovery limits: waves 2.5 m, wind 30 kn, current 2 kn">Over limit</span>
 
 <!-- Over video -->
 <span class="inline-flex items-center gap-2 rounded-md bg-alert px-2 py-1 text-xs font-bold tracking-wide text-abyss">
@@ -655,9 +673,18 @@ Toasts are built from utilities only; there is no component class.
 """)
 
 # ── Switch (compact on/off for lists of settings, e.g. Fleet › Map layers) ──
-C["Switch"] = (page("Actions", 196, "Switch", """
+C["Switch"] = (page("Actions", 330, "Switch", """
 <div class="ds-stage" style="max-width:340px">
   <div class="rounded-2xl border border-ice/10 bg-abyss/85 px-2 pt-1 pb-2">
+    <p class="group-label px-2 pt-2 pb-1">Sea &amp; weather</p>
+    <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row data-key="key-wind">
+      <button type="button" role="switch" aria-checked="true" class="switch" aria-labelledby="sw-wind" aria-describedby="sw-wind-hint"></button>
+      <span class="min-w-0 flex-1 leading-tight"><span id="sw-wind" class="block truncate text-sm font-medium">Wind</span><span id="sw-wind-hint" class="mt-0.5 block truncate text-xs text-ice/50">Surface wind, GFS model · every 3 h</span></span>
+    </div>
+    <div id="key-wind" class="mb-2 ml-[1.375rem] border-l border-ice/10 py-1 pr-2 pl-3" aria-label="Wind speed key">
+      <span class="block h-1.5 rounded-full" style="background:linear-gradient(90deg, rgba(234,242,245,0.55), rgba(0,204,255,1), rgba(245,181,68,1))"></span>
+      <span class="mt-1 flex justify-between font-mono text-[11px] text-ice/55"><span>Calm</span><span>15 kn</span><span>30 kn +</span></span>
+    </div>
     <p class="group-label px-2 pt-2 pb-1">Maritime</p>
     <div class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-ice/[0.04]" data-row>
       <button type="button" role="switch" aria-checked="true" class="switch" aria-labelledby="sw-ais" aria-describedby="sw-ais-hint"></button>
@@ -675,7 +702,9 @@ C["Switch"] = (page("Actions", 196, "Switch", """
 document.querySelectorAll('[data-row]').forEach(function (row) {
   row.addEventListener('click', function () {
     var s = row.querySelector('.switch');
-    s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'));
+    var on = s.getAttribute('aria-checked') !== 'true';
+    s.setAttribute('aria-checked', String(on));
+    if (row.dataset.key) document.getElementById(row.dataset.key).hidden = !on;
   });
 });
 """), """# Switch
@@ -700,11 +729,29 @@ Many settings in one list, each taking effect at once, such as the Fleet viewer'
 </div>
 ```
 
-Group rows under a `.group-label` (11px, uppercase, 0.12em tracking, `color-ice` at 45%), such as *Survey*, *Maritime* or *Display*.
+Group rows under a `.group-label` (11px, uppercase, 0.12em tracking, `color-ice` at 45%). The Map layers panel has six: *Survey*, *Sea & weather*, *Maritime*, *Air & space*, *Hazards* and *Display*.
+
+The hint says what the layer shows, then where its data comes from and how often it updates, after a middle dot: *Surface wind, GFS model · every 3 h*. The count on the right is how many items the layer draws; leave it out for layers that are a field or a display aid (Wind, Grid).
+
+## A key under the row
+
+A layer whose colours carry meaning shows a key under its row while it is on, indented to the row's text with a left rule (`ml-[1.375rem] border-l border-ice/10 pl-3`), and hidden while it is off:
+
+- **A ramp** for a continuous scale: a 6px rounded bar with the scale's colours, and its stops below in 11px mono (*Calm · 15 kn · 30 kn +*).
+- **Swatches** for bands: a 10px square per band, each with its words (*1.5–2.5 m*, *2.5–4 m: over ROV launch limit*, *4 m and more*).
+
+```html
+<div class="ml-[1.375rem] border-l border-ice/10 py-1 pr-2 pl-3" aria-label="Wind speed key">
+  <span class="block h-1.5 rounded-full" style="background:linear-gradient(90deg, rgba(234,242,245,.55), #00CCFF, #F5B544)"></span>
+  <span class="mt-1 flex justify-between font-mono text-[11px] text-ice/55"><span>Calm</span><span>15 kn</span><span>30 kn +</span></span>
+</div>
+```
+
+The key's colours are the ones the layer draws with in the current colour mode, so redraw it when the mode changes.
 
 ## The consumer provides
 
-`role="switch"`, `aria-checked` kept in step, the name through `aria-labelledby` (and a hint through `aria-describedby`), and the click handler. Let the whole row toggle the switch, not only the track. Remember the choices if they should outlast the visit.
+`role="switch"`, `aria-checked` kept in step, the name through `aria-labelledby` (and a hint through `aria-describedby`), and the click handler. Let the whole row toggle the switch, not only the track. Remember the choices if they should outlast the visit, and offer a way back to the defaults (the Map layers panel has **Reset** in its footer, beside a line naming the data sources).
 
 ## Look
 
