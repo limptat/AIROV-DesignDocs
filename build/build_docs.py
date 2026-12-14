@@ -384,7 +384,7 @@ GUIDE = {m.group(1).strip(): m.group(2) for m in re.finditer(r"^## (.+?)\n(.*?)(
 
 # Overview
 # Overview hero: the login page's brand panel (platform's login.html), as a still banner. The survey contours come
-# straight from login.html, so the hero follows the login page. No animation: no sweep, no reveal, no pings.
+# straight from login.html, so the hero follows the login page. No animation and no contacts: the depth and the survey contours only.
 LOGIN = (PLATFORM / "login.html").read_text()
 _bathy = re.search(r'<svg class="bathymetry[^"]*"(.*?)>(.*?)</svg>', LOGIN, re.S)
 if _bathy:
@@ -394,15 +394,9 @@ if _bathy:
 else:
     HERO_CONTOURS = ""
     print("NOTE  login.html has no bathymetry survey any more: the Overview hero shows no contours; check build_docs.py")
-# Contacts on the banner's survey map, shown still: the lead vehicle at the ping point, the rest clear of the words on the left
-HERO_CONTACTS = [("var(--ping-x)", "var(--ping-y)", 0.9), ("56%", "24%", 0.7), ("86%", "16%", 0.6), ("64%", "70%", 1.05),
-                 ("93%", "60%", 1.2), ("79%", "84%", 1.3), ("50%", "28%", 0.8)]
 HERO = ('<div class="hero-art" aria-label="AIROV">'
         '<div class="brand-depth hero-layer"></div>' + HERO_CONTOURS + '<div class="hero-fade hero-layer"></div>'
-        '<div class="hero-contacts" aria-hidden="true">'
-        + "".join(f'<div class="sonar-dot" data-sonar-contact style="--x: {x}; --y: {y}; --s: {sz}"><span class="sonar-dot-ring"></span>'
-                  f'<span class="sonar-dot-pulse"></span><span class="sonar-dot-core"></span></div>' for x, y, sz in HERO_CONTACTS)
-        + '</div><div class="hero-words"><p class="hero-name">AIROV</p><p class="hero-tag">Intelligence in Motion</p></div></div>')
+        + '<div class="hero-words"><p class="hero-name">AIROV</p><p class="hero-tag">Intelligence in Motion</p></div></div>')
 CARDS = [("colour", "Foundations", "Colour, type, spacing, size and radius, dark and light mode, and shadows."),
          ("c-button", "Components", "Buttons, icons, states and every other component, live, with code for every framework in the menu, its Tailwind source and plain CSS."),
          ("claude", "Build with Claude", "Give Claude these docs, then ask for the AIROV page you need."),

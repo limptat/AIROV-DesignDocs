@@ -215,17 +215,15 @@ table.files .file-link code { white-space: nowrap; overflow-wrap: normal; word-b
 .shadows { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 20px; }
 .shadow-demo { height: 92px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--color-hull); }
 
-/* Overview: the hero is the login page's brand panel as a still banner (depth, survey contours, contacts) */
-.hero-art { --ping-x: 72%; --ping-y: 40%; position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 300px;
+/* Overview: the hero is the login page's brand panel as a still banner (depth, survey contours), 960 × 288 like the cover art */
+.hero-art { --ping-x: 72%; --ping-y: 40%; position: relative; isolation: isolate; display: flex; align-items: flex-end; aspect-ratio: 960 / 288;
   overflow: hidden; margin: 0 0 20px; border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--color-abyss); }
 .hero-layer { position: absolute; inset: 0; }
 .hero-art .brand-depth { z-index: -3; }
 .hero-contours { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; }
 .hero-fade { z-index: -1; background: linear-gradient(90deg, var(--color-abyss) 0%, color-mix(in srgb, var(--color-abyss) 72%, transparent) 34%, transparent 64%),
   linear-gradient(0deg, color-mix(in srgb, var(--color-abyss) 70%, transparent) 0%, transparent 45%); }
-.hero-contacts { position: absolute; inset: 0; pointer-events: none; }
 .hero-contours { mask-image: none; animation: none; }   /* the whole map, still */
-.hero-contacts .sonar-dot-core { opacity: 1; animation: none; }   /* contacts shown still, as on the login page with reduced motion */
 .hero-words { position: relative; padding: 28px; }
 .hero-name { margin: 0 !important; font-size: clamp(48px, 6.5vw, 88px) !important; line-height: .92 !important; font-weight: 600; letter-spacing: -.025em; font-stretch: 112%; color: var(--color-ice) !important; }
 .hero-tag { margin: 10px 0 0 3px !important; font-size: 14px !important; color: var(--color-mist) !important; }
@@ -327,7 +325,7 @@ table.files .file-link code { white-space: nowrap; overflow-wrap: normal; word-b
   .search-label, .search-btn .kbd, .version { display: none; }
   .brand-name { display: none; }
   .families, .cards, .type-row, .pager { grid-template-columns: minmax(0, 1fr); }
-  .hero-art { --ping-x: 76%; --ping-y: 32%; min-height: 240px; }
+  .hero-art { --ping-x: 76%; --ping-y: 32%; aspect-ratio: auto; height: 240px; }   /* phones: one fixed height, room for the name */
   .hero-words { padding: 20px; }
   .doc { padding-top: 28px; }
 }
