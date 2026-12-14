@@ -383,8 +383,44 @@ FACTS_HTML = '<dl class="facts">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v
 GUIDE = {m.group(1).strip(): m.group(2) for m in re.finditer(r"^## (.+?)\n(.*?)(?=^## |\Z)", rest, re.S | re.M)}
 
 # Overview
-cover = (DS / "components/Cover/preview.html").read_text()
-cover_svg = re.sub(r"<!--.*?-->", "", re.search(r"<svg.*?</svg>", cover, re.S).group(0), flags=re.S).replace('width="480" height="288"', 'aria-hidden="true"')
+# Overview hero: the login page's brand panel (platform's login.html), as a banner. The survey contours come
+# straight from login.html and the sweep and reveal timings from styles.css, so the hero follows the login page.
+LOGIN = (PLATFORM / "login.html").read_text()
+_bathy = re.search(r'<svg class="bathymetry[^"]*"(.*?)>(.*?)</svg>', LOGIN, re.S)
+if _bathy:
+    _vb = re.search(r'viewBox="([^"]+)"', _bathy.group(1))
+    HERO_CONTOURS = (f'<svg class="bathymetry hero-contours" viewBox="{_vb.group(1) if _vb else "0 0 900 1000"}" preserveAspectRatio="xMidYMid slice" '
+                     f'aria-hidden="true" focusable="false">{_bathy.group(2)}</svg>')
+else:
+    HERO_CONTOURS = ""
+    print("NOTE  login.html has no bathymetry survey any more: the Overview hero shows no contours; check build_docs.py")
+def theme_value(name):
+    m = re.search(rf"--{name}:\s*([^;]+);", STYLES)
+    return m.group(1).strip() if m else None
+def keyframes(name):
+    i = STYLES.find(f"@keyframes {name} {{")
+    if i < 0: return ""
+    depth, j = 0, STYLES.index("{", i)
+    for k in range(j, len(STYLES)):
+        depth += {"{": 1, "}": -1}.get(STYLES[k], 0)
+        if depth == 0: return STYLES[i:k + 1]
+    return ""
+_sweep, _reveal = theme_value("animate-sonar"), theme_value("animate-reveal")
+if not (_sweep and _reveal and keyframes("sonar") and keyframes("reveal")):
+    print("NOTE  styles.css has no --animate-sonar / --animate-reveal: the Overview hero stays still")
+HERO_CSS = (keyframes("sonar") + "\n" + keyframes("reveal") + "\n@media (prefers-reduced-motion: no-preference) {\n"
+            f"  .hero-sweep > span {{ animation: {_sweep}; }}\n  .hero-sweep > span + span {{ animation-delay: 600ms; }}\n"
+            f"  .hero-contours {{ animation: {_reveal}; }}\n}}\n") if _sweep and _reveal else ""
+# Contacts on the banner's survey map: the lead vehicle at the ping, the rest clear of the words on the left
+HERO_CONTACTS = [("var(--ping-x)", "var(--ping-y)", 0.9), ("56%", "24%", 0.7), ("86%", "16%", 0.6), ("64%", "70%", 1.05),
+                 ("93%", "60%", 1.2), ("79%", "84%", 1.3), ("50%", "28%", 0.8)]
+HERO = ('<div class="hero-art" aria-label="AIROV">'
+        '<div class="brand-depth hero-layer"></div>' + HERO_CONTOURS + '<div class="hero-fade hero-layer"></div>'
+        '<div class="hero-sweep" aria-hidden="true"><span class="sonar-ring"></span><span class="sonar-ring"></span></div>'
+        '<div class="hero-contacts" aria-hidden="true">'
+        + "".join(f'<div class="sonar-dot" data-sonar-contact style="--x: {x}; --y: {y}; --s: {sz}"><span class="sonar-dot-ring"></span>'
+                  f'<span class="sonar-dot-pulse"></span><span class="sonar-dot-core"></span></div>' for x, y, sz in HERO_CONTACTS)
+        + '</div><div class="hero-words"><p class="hero-name">AIROV</p><p class="hero-tag">Intelligence in Motion</p></div></div>')
 CARDS = [("colour", "Foundations", "Colour, type, spacing, size and radius, dark and light mode, and shadows."),
          ("c-button", "Components", "Buttons, icons, states and every other component, live, with code for every framework in the menu, its Tailwind source and plain CSS."),
          ("claude", "Build with Claude", "Give Claude these docs, then ask for the AIROV page you need."),
@@ -430,7 +466,7 @@ page("overview", "Getting started", "AIROV", LEAD, [
         'See <a href="#colour-mode">Dark and light mode</a>.</li></ol>'
         '<p>Building with Claude? <a href="#claude">Build with Claude</a> shows how to give it these docs and ask for a new page.</p>'),
 ], nav_title="Overview", extra=FACTS_HTML, eyebrow="Overview", hide_title=True,
-     top=f'<div class="doc-top"><div class="hero-art stripes">{cover_svg}<div class="hero-words"><p class="hero-name">AIROV</p><p class="hero-tag">Intelligence in Motion</p></div></div></div>')
+     top=f'<div class="doc-top">{HERO}</div>')
 
 # Dark and light mode
 FORCED = '<div class="panel p-5">\n  <!-- Follows the page: light or dark -->\n  <div data-color-mode="dark" class="rounded-xl bg-abyss p-4 text-ice">\n    <!-- Always dark, e.g. the video player -->\n  </div>\n</div>'
@@ -585,7 +621,7 @@ for n in ORDER:
         if not tw_for([k]): print(f"NOTE  {n}: platform's stylesheet has no {k} any more; update TWKEYS and the component in build_components.py")
     # Every class in the preview must exist in platform's stylesheet (or be a preview-layout helper)
     for c in sorted({c for cl in re.findall(r'class="([^"]*)"', pv) for c in cl.split()}):
-        if c.startswith("ds-") or n == "Cover": continue
+        if c.startswith("ds-"): continue
         if not re.search(r"\." + re.escape(re.sub(r"([^\w-])", r"\\\1", c)) + r"(?![\w-])", site_comp_css):
             print(f"NOTE  {n} preview: .{c} is not in platform's stylesheet (renamed or removed?)")
     plain = plain_for(TWKEYS.get(n, []))
@@ -973,6 +1009,7 @@ doc = f'''<!DOCTYPE html>
 {FONT_FACES}
 {tokens_css}
 {site_comp_css}
+{HERO_CSS}
 {preview_css}
 {SITE_CSS}
 </style>
