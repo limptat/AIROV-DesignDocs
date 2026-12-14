@@ -148,26 +148,6 @@
     $$('[data-llms-url]').forEach((el) => { el.textContent = llms; });
   }
 
-  /* ── Overview hero: sonar contacts ping one at a time, a new one every 1.5 s, in random order (never the
-     same one twice in a row), the lead vehicle first, as on the login page. Still with reduced motion. ── */
-  const heroContacts = $$('.hero-art [data-sonar-contact]');
-  if (heroContacts.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let last = -1;
-    const ping = (i) => {
-      const el = heroContacts[i];
-      el.classList.remove('is-pinging');
-      void el.offsetWidth;   // restart the ping if this contact pinged before
-      el.classList.add('is-pinging');
-      last = i;
-    };
-    const pingRandom = () => {
-      let i = Math.floor(Math.random() * heroContacts.length);
-      if (heroContacts.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (heroContacts.length - 1))) % heroContacts.length;
-      ping(i);
-    };
-    setTimeout(() => { ping(0); setInterval(pingRandom, 1500); }, 250);
-  }
-
   /* ── Pages: one per hash ── */
   const pages = $$('[data-page]');
   const navLinks = $$('.sidebar a[data-nav]');
