@@ -21,6 +21,11 @@ LOGOUT = icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21
 INFO = icon('<path d="M12 16v-4M12 8h.01"/><circle cx="12" cy="12" r="10"/>')
 TICK = icon('<path d="M20 6 9 17l-5-5"/>')
 ALERT = icon('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>')
+CLOUD = icon('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>')
+TAG = icon('<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>')
+CLOCK = icon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')
+PAUSE_CIRCLE = icon('<circle cx="12" cy="12" r="10"/><path d="M10 15V9M14 15V9"/>')
+TRIANGLE = icon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>')
 
 # The previews use the icons the way platform's pages do: sized with utilities
 def sized(svg, cls): return svg.replace("<svg ", f'<svg class="{cls}" ', 1)
@@ -53,6 +58,7 @@ C["Button"] = (page("Actions", 196, "Button", f"""
     <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Copy stream key" data-tip="Copy stream key">{COPY4}</button>
     <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Show stream key" data-tip="Show key">{EYE4}</button>
     <button type="button" class="btn btn-primary" disabled>Publish</button>
+    <button type="button" class="btn btn-primary" disabled aria-busy="true">Entering…</button>
   </div>
 </div>
 """), """# Button
@@ -61,7 +67,7 @@ Buttons start, confirm and cancel things; `.btn` plus one colour variant and, if
 
 ## When to use
 
-- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view.
+- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view: *Start session*, *Run*, *Register person*, a dialog's confirm. Buttons inside panels and cards are secondary, even when they repeat on every card (*Watch stream*).
 - **`btn-secondary`**: the other choices beside it, and the safe choice in a confirmation ("Keep streaming").
 - **`btn-ghost`**: quiet actions in toolbars, panels and value boxes (Copy, Show, Cancel).
 - **`btn-danger`**: actions that stop or delete something ("End session"). Always behind a confirmation dialog.
@@ -91,6 +97,12 @@ A verb-first label in sentence case, an optional 16px icon (20px in `btn-lg`) be
 
 Hover raises the fill one step; primary goes to `#0A78F2`, pressed `#0560C9`. Keyboard focus: 2px `color-electric` outline, 2px offset. Disabled: 50% opacity, not-allowed cursor, no tooltip.
 
+A **primary button you can't use yet turns neutral** (`color-ice` 7% fill, 50% label, full opacity), so it stops being the loudest thing on the page and the eye goes to what can be done. A **busy** primary (`aria-busy="true"` with `disabled`, as the login's *Entering…*) keeps its colour at 80% opacity: it is working, not unavailable.
+
+```html
+<button type="submit" class="btn btn-primary" disabled aria-busy="true">Entering…</button>
+```
+
 ## Don't
 
 - Don't put two primary buttons in one view, or a primary button inside a dialog that destroys something (use `btn-danger`).
@@ -100,26 +112,26 @@ Contrast: the white label on `#0A78F2` (hover) is 4.22:1, just under 4.5:1. That
 """)
 
 # ── Panel ───────────────────────────────────────────────────────────────────
-C["Panel"] = (page("Surfaces", 236, "Panel", """
+C["Panel"] = (page("Surfaces", 300, "Panel", """
 <div class="ds-stage ds-col">
-  <ol class="grid gap-3 sm:grid-cols-2" aria-label="How streaming works">
-    <li class="panel p-5">
-      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">1</span>
-      <h2 class="mt-4 text-base font-semibold">Start a session</h2>
-      <p class="mt-1 text-sm leading-relaxed text-ice/60">You get an RTMP server address and a private stream key.</p>
-    </li>
-    <li class="panel p-5">
-      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">2</span>
-      <h2 class="mt-4 text-base font-semibold">Connect your encoder</h2>
-      <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
-    </li>
-  </ol>
-  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Uptime</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Bitrate</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">6.2 Mbps</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Resolution</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">1920×1080</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Watching</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">3</dd></div>
-  </dl>
+  <section class="panel">
+    <div class="flex items-center justify-between gap-3 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10">
+      <h2 class="panel-title">Devices <span class="count ml-1.5">3</span></h2>
+      <button type="button" class="btn btn-secondary btn-sm">Add device</button>
+    </div>
+    <ul class="divide-y divide-ice/[0.07] light:divide-ice/10">
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-electric light:bg-sea" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Kikeh FPSO</span><span class="pill pill-idle h-6 px-2.5 text-xs">Syncing</span></li>
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-aqua light:bg-[#00A08E]" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Natuna support vessel</span><span class="pill pill-live h-6 px-2.5 text-xs">Online</span></li>
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-ice/30" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Aberdeen backup</span><span class="pill pill-idle h-6 px-2.5 text-xs">Offline</span></li>
+    </ul>
+  </section>
+  <section class="panel p-5">
+    <h2 class="panel-title">Registered people <span class="count ml-1.5">2</span></h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+      <li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-sea/25 text-sm font-semibold text-electric light:bg-sea/10 light:text-signature">JT</span><span class="min-w-0 leading-tight"><span class="block truncate font-semibold">J. Tan</span><span class="block truncate text-[13px] text-ice/60">Diver supervisor</span></span></li>
+      <li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-sea/25 text-sm font-semibold text-electric light:bg-sea/10 light:text-signature">AR</span><span class="min-w-0 leading-tight"><span class="block truncate font-semibold">A. Rahman</span><span class="block truncate text-[13px] text-ice/60">ROV pilot, Kikeh</span></span></li>
+    </ul>
+  </section>
 </div>
 """), """# Panel
 
@@ -127,23 +139,31 @@ The basic container: a `color-trench` card with a 7% `color-ice` hairline and `r
 
 ## When to use
 
-Group one topic on a page: a step, a settings block, a session's details, a stream list. Panels sit on `color-abyss`. Don't nest panels; inside a panel, separate parts with a 1px `color-ice` 7–8% rule.
+Group one topic on a page: a settings block, a session's details, a list of folders or devices. Panels are the page's work, so they sit on `color-abyss` with a hairline. Key figures sit a level below them, on flat, filled cards (**Stat card**).
+
+## Inside a panel
+
+- Don't nest panels. Separate the header from the content with a 1px `color-ice` 7% rule (10% in light mode).
+- A count beside the title is a **Count** badge: `<span class="count ml-1.5">3</span>`.
+- **List rows are divided by a 1px hairline**: `divide-y divide-ice/[0.07] light:divide-ice/10` on the list (Sync's folders and devices).
+- **Cards inside a panel are filled, not outlined**: `rounded-xl bg-ice/[0.04] p-3`, `light:bg-sea/[0.05]` (registered people, Vision's models and events). A border inside a bordered panel only adds noise.
 
 ## Markup
 
 ```html
-<section class="panel p-5">
-  <h2 class="panel-title">Connect your encoder</h2>
-  <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
+<section class="panel">
+  <div class="flex items-center justify-between gap-3 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10">
+    <h2 class="panel-title">Devices <span class="count ml-1.5">3</span></h2>
+    <button type="button" class="btn btn-secondary btn-sm">Add device</button>
+  </div>
+  <ul class="divide-y divide-ice/[0.07] light:divide-ice/10">
+    <li class="flex items-center gap-3 px-5 py-3">…</li>
+    <li class="flex items-center gap-3 px-5 py-3">…</li>
+  </ul>
 </section>
 
-<!-- Stat tiles: a small label (.eyebrow-stat) over a value in the logo colours -->
-<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-  <div class="panel px-4 py-3">
-    <dt class="eyebrow-stat">Uptime</dt>
-    <dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd>
-  </div>
-</dl>
+<!-- A filled card inside a panel -->
+<li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]">…</li>
 ```
 
 ## The consumer provides
@@ -393,8 +413,8 @@ C["Tab"] = (page("Navigation", 92, "Tab", """
 <div class="ds-stage">
   <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
     <button type="button" role="tab" class="tab" aria-selected="false">Stream</button>
-    <button type="button" role="tab" class="tab" aria-selected="false">Results <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">2</span></button>
-    <button type="button" role="tab" class="tab" aria-selected="true">Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span></button>
+    <button type="button" role="tab" class="tab" aria-selected="false">Results <span class="count">2</span></button>
+    <button type="button" role="tab" class="tab" aria-selected="true">Log <span class="count">14</span></button>
   </div>
 </div>
 """, script="""
@@ -417,7 +437,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
   <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="run-stream">Stream</button>
   <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="run-log">
-    Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span>
+    Log <span class="count">14</span>
   </button>
 </div>
 <div id="run-log" role="tabpanel">…</div>
@@ -425,7 +445,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 ## The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a mono 11px chip after the label.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 ## Look
 
@@ -833,6 +853,190 @@ A slider for a value on a scale, such as the opacity of seabed mosaics on the Fl
 ## The consumer provides
 
 `--value`, the filled share of the track, kept in step on `input`: `(value − min) / (max − min) × 100%`. Show the current value as text beside the slider, in mono. The native input gives keyboard support (arrow keys, Home, End).
+""")
+
+# ── Stat card ───────────────────────────────────────────────────────────────
+C["StatCard"] = (page("Status", 290, "Stat card", f"""
+<div class="ds-stage">
+  <dl class="stat-strip">
+    <div class="stat"><dt>Version {sized(TAG, "size-[18px]")}</dt><dd class="stat-value">v2.1.5</dd><dd class="stat-note flex items-center gap-1.5 text-aqua">{sized(TICK, "size-3.5")}Latest release</dd></div>
+    <div class="stat"><dt>Uptime {sized(CLOCK, "size-[18px]")}</dt><dd class="stat-value">1d 3h</dd><dd class="stat-note">Since 14 Dec, 11:09</dd></div>
+    <div class="stat" data-tone="warn"><dt>Paused folders {sized(PAUSE_CIRCLE, "size-[18px]")}</dt><dd class="stat-value">1</dd><dd class="stat-note">Model weights</dd></div>
+    <div class="stat" data-tone="alert"><dt>Sync errors {sized(TRIANGLE, "size-[18px]")}</dt><dd class="stat-value">2</dd><dd class="stat-note">Not enough free space on Aberdeen backup</dd></div>
+  </dl>
+</div>
+"""), """# Stat card
+
+A page's key figures as filled cards with no shadow, so they sit a level below the panels of work around them: a soft Sea Blue fill by day, flat at night. The label sits above with an icon for what the card measures, and the figure leads.
+
+## When to use
+
+- The two to four figures that sum up a page, under its heading: Sync's device, version, uptime and overall sync.
+- Readouts beside the main content: Pilot's uptime, bitrate, resolution and viewers under the live player, a step smaller (`text-2xl`, `max-sm:text-xl`) so the player keeps the lead.
+- Not for a list of values in a card (use a `dl` with `.eyebrow-stat` labels), and not for anything you act on.
+
+## Markup
+
+```html
+<dl class="stat-strip">
+  <div class="stat">
+    <dt>
+      Uptime
+      <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+      </svg>
+    </dt>
+    <dd class="stat-value">1d 3h</dd>
+    <dd class="stat-note">Since 14 Dec, 11:09</dd>
+  </div>
+  <!-- Needs attention: only the figure takes the tone -->
+  <div class="stat" data-tone="warn">…</div>
+  <!-- Blocks the work: the whole card fills in the tone -->
+  <div class="stat" data-tone="alert">…</div>
+</dl>
+```
+
+## Look
+
+- `.stat-strip`: two columns, four from 1024px, a 12px gap. Change the columns with utilities where the strip is narrower (`lg:grid-cols-2 xl:grid-cols-4`).
+- `.stat`: `radius-2xl`, 20px by 16px padding, with no outline and no shadow in either mode. At night a flat `color-ice` 5% fill. By day `color-sea` at 6% (`light:bg-sea/[0.06]`), the same fill as Pilot's *How streaming works* cards.
+- The label (`dt`): 13px medium, `color-ice` 60% (70% by day).
+- The icon: an 18px Lucide icon inside the `dt`, after the label, for what the card measures. It sits at the top right with no background, quiet: `color-ice` 45% (50% by day) with a thinner 1.75 stroke set by the stylesheet, so it never competes with the figure. In the warn and alert tones it takes the tone. Strokes are never clipped (`overflow: visible`). Sync uses server, tag, clock and refresh-cw; Pilot uses clock, activity, monitor and eye. It is decorative (`aria-hidden="true"`): the label says what the figure is.
+- `.stat-value`: 2rem semibold at font-stretch 112%, tabular figures, in the logo colours: `color-electric` at night, `color-signature` by day. It never wraps; a value too long for its card is cut with an ellipsis.
+- `.stat-note`: 12px, `color-ice` 55%. Colour a good note in its status (`text-aqua`).
+
+## Tones
+
+- `data-tone="warn"`: needs attention. Only the figure turns `color-warn`.
+- `data-tone="alert"`: blocks the work. The card fills with `color-alert` 12% (8% by day) and the figure turns `color-alert`.
+- Colour is never the only cue: the label and the note say what is wrong.
+""")
+
+# ── Callout ─────────────────────────────────────────────────────────────────
+C["Callout"] = (page("Status", 330, "Callout", f"""
+<div class="ds-stage ds-col">
+  <div class="callout callout-info">{sized(INFO, "size-4")}<p>Face detection scans every live stream for registered people.</p></div>
+  <div class="callout callout-ok">{sized(TICK, "size-4")}<p>Face found. Add a name to register this person.</p></div>
+  <div class="callout callout-warn items-start text-[13px]">{sized(CLOUD, "size-4")}<div class="min-w-0"><p class="font-semibold">Why relayed?</p><p class="mt-0.5 text-ice/75">Some devices can't be reached directly from this network, so their traffic goes through a relay, which is slower. Allowing TCP and UDP port <span class="font-mono">22000</span> through the firewall lets them connect directly.</p></div></div>
+  <div class="callout callout-alert">{sized(TRIANGLE, "size-4")}<p>Model weights paused: not enough free space on Aberdeen backup.</p></div>
+</div>
+"""), """# Callout
+
+A short message in the page about what is going on and what to do: one sentence of each. Filled, like a toast: no border, a soft fill in its tone, and the icon in a round badge of the same tone.
+
+## When to use
+
+- **`callout-info`**: something worth knowing before you go on.
+- **`callout-ok`**: a check passed (Faces: *Face found*).
+- **`callout-warn`**: something works, but worse than it could (Sync: *Why relayed?*), or a check failed in a way you can fix (*No face found in this photo*).
+- **`callout-alert`**: what blocks the work. It is warm: a coral between `color-alert` and `color-warn`, on a peach fill by day.
+- Keep callouts for what matters on this page. A note about who can do something is one quiet line of text, not a callout. A message about something that just happened is a **Toast**.
+
+## Markup
+
+```html
+<div class="callout callout-warn">
+  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
+  <p>No face found in this photo. Try a clearer, front-facing one.</p>
+</div>
+
+<!-- With a title: align the badge to the top -->
+<div class="callout callout-warn items-start">
+  <svg class="size-4" …>…</svg>
+  <div class="min-w-0">
+    <p class="font-semibold">Why relayed?</p>
+    <p class="mt-0.5 text-ice/75">…</p>
+  </div>
+</div>
+```
+
+## Look
+
+`radius-xl`, 16px by 12px padding, 14px text with line height 1.625 (13px for longer notes in a side panel). Fills: `color-electric` 8% (`color-sea` 7% by day), `color-aqua` 9%, `color-warn` 10% (9% by day). The icon, the first child, is 16px in a 30px round badge of its tone at 16%: the badge and its colour come from the stylesheet, so the icon needs no colour class.
+
+## The consumer provides
+
+The icon (16px), the words, and `role="status"` or `aria-live="polite"` when the callout appears in response to something, as Faces' photo check does.
+""")
+
+# ── Count ───────────────────────────────────────────────────────────────────
+C["Count"] = (page("Status", 150, "Count", """
+<div class="ds-stage ds-col">
+  <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
+    <button type="button" role="tab" class="tab" aria-selected="false">Stream</button>
+    <button type="button" role="tab" class="tab" aria-selected="false">Results <span class="count">1</span></button>
+    <button type="button" role="tab" class="tab" aria-selected="true">Log <span class="count">10</span></button>
+  </div>
+  <div class="ds-row">
+    <h2 class="panel-title">Shared folders <span class="count ml-1.5">5</span></h2>
+    <button type="button" class="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-ice/12 bg-abyss/40 pr-2.5 pl-2.5 text-xs font-medium text-ice/70 transition-colors outline-offset-2 hover:border-ice/25 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric data-active:border-electric/60 data-active:bg-signature/30 data-active:text-ice light:border-ice/15 light:bg-trench light:data-active:border-sea/60 light:data-active:bg-sea/[0.08]" data-active>Region<span class="count">2</span></button>
+  </div>
+</div>
+""", script="""
+document.querySelectorAll('[role=tab]').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelectorAll('[role=tab]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+  });
+});
+"""), """# Count
+
+How many things a label stands for, in one filled badge beside it: tabs, panel titles, filter chips and the Layers button.
+
+## When to use
+
+Every count beside a label takes this badge, so counts look the same everywhere: Vision's *Results* and *Log* tabs and node library groups, *Shared folders*, *Devices* and *Registered people*, *Layers*, and a Fleet filter chip with two or more options ticked (*Region* with a badge of 2; with one ticked the chip shows that option's name). Live counts that are a status (*27 live*) are a **Pill**.
+
+## Markup
+
+```html
+<button type="button" role="tab" class="tab" aria-selected="true">Log <span class="count">10</span></button>
+<h2 class="panel-title">Shared folders <span class="count ml-1.5">5</span></h2>
+```
+
+## Look
+
+20px high and at least 20px wide, `radius-full`, 11px semibold tabular figures in Archivo: `color-ice` 75% on a 10% fill (80% on 8% by day). On the selected tab (`aria-selected="true"`) or an active filter chip (`data-active`) it turns `color-electric` 20% with full-strength text at night, and `color-sea` with white text by day.
+""")
+
+# ── Page heading ────────────────────────────────────────────────────────────
+C["PageHeading"] = (page("Navigation", 170, "Page heading", f"""
+<div class="ds-stage">
+  <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <h1 class="page-title">Data sync</h1>
+      <p class="page-lede">Recordings, survey files and AI results stay in step between every vessel and shore. When a link drops, transfers pick up where they stopped.</p>
+    </div>
+    <span class="pill pill-warn shrink-0">{sized(CLOUD, 'size-3.5')}Cloud-relayed</span>
+  </div>
+</div>
+"""), """# Page heading
+
+Every page opens the same way: a title, then one sentence on what the page is for, with the page's status and actions on the right.
+
+## When to use
+
+At the top of each page that isn't a full-screen tool: Sync, Faces, and Pilot's *No active session*. The page's one primary action, if it has one, sits here on the right (*Start session*); Sync shows how the site is connected (*Cloud-relayed*). An action that belongs to one panel goes in that panel's header instead: Sync's *Pause all* sits beside *Add folder*.
+
+## Markup
+
+```html
+<div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+  <div class="max-w-2xl">
+    <h1 class="page-title">Data sync</h1>
+    <p class="page-lede">Recordings, survey files and AI results stay in step between every vessel and shore.</p>
+  </div>
+  <span class="pill pill-warn shrink-0">
+    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+    Cloud-relayed
+  </span>
+</div>
+```
+
+## Look
+
+- `.page-title`: 1.75rem semibold at font-stretch 112%, `-0.01em` tracking (`type-page-title`). An empty state's headline (Pilot) is 2rem.
+- `.page-lede`: 15px, line height 1.625, `color-ice` 60%, at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
 """)
 
 # Components that were merged into others: their old folders go

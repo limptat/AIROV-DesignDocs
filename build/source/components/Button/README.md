@@ -4,7 +4,7 @@ Buttons start, confirm and cancel things; `.btn` plus one colour variant and, if
 
 ## When to use
 
-- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view.
+- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view: *Start session*, *Run*, *Register person*, a dialog's confirm. Buttons inside panels and cards are secondary, even when they repeat on every card (*Watch stream*).
 - **`btn-secondary`**: the other choices beside it, and the safe choice in a confirmation ("Keep streaming").
 - **`btn-ghost`**: quiet actions in toolbars, panels and value boxes (Copy, Show, Cancel).
 - **`btn-danger`**: actions that stop or delete something ("End session"). Always behind a confirmation dialog.
@@ -33,6 +33,12 @@ A verb-first label in sentence case, an optional 16px icon (20px in `btn-lg`) be
 ## States
 
 Hover raises the fill one step; primary goes to `#0A78F2`, pressed `#0560C9`. Keyboard focus: 2px `color-electric` outline, 2px offset. Disabled: 50% opacity, not-allowed cursor, no tooltip.
+
+A **primary button you can't use yet turns neutral** (`color-ice` 7% fill, 50% label, full opacity), so it stops being the loudest thing on the page and the eye goes to what can be done. A **busy** primary (`aria-busy="true"` with `disabled`, as the login's *Entering…*) keeps its colour at 80% opacity: it is working, not unavailable.
+
+```html
+<button type="submit" class="btn btn-primary" disabled aria-busy="true">Entering…</button>
+```
 
 ## Don't
 

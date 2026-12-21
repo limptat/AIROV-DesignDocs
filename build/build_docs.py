@@ -493,14 +493,15 @@ page("colour", "Foundations", "Colour", md_inline(T["color"]["note"]), [
 
 # Typography
 TW_TYPE = {"type-display": "text-[clamp(2.2275rem,4.6656vw,4.05rem)] font-semibold leading-[0.97] tracking-[-0.025em] [font-stretch:125%]",
-           "type-page-title": "text-[2rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]",
+           "type-page-title": "text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]",
+           "type-stat": "text-[2rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]",
            "type-brand-title": "text-[1.8rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]",
            "type-title-xl": "text-xl font-semibold", "type-title-lg": "text-lg font-semibold", "type-title": "text-base font-semibold",
-           "type-lead": "text-lg leading-relaxed sm:text-xl", "type-body-lg": "text-base leading-relaxed", "type-body": "text-sm",
+           "type-lead": "text-lg leading-relaxed sm:text-xl", "type-body-lg": "text-[15px] leading-relaxed", "type-body": "text-sm",
            "type-button": "text-sm font-semibold", "type-label": "text-[13px] font-medium", "type-caption": "text-xs",
            "type-badge": "text-xs font-bold tracking-wide", "type-micro": "text-[11px] font-medium",
            "type-mono": "font-mono text-[13px]", "type-mono-data": "font-mono text-lg", "type-mono-overlay": "font-mono text-[11px] sm:text-xs"}
-STRETCH = {"type-display": "125%", "type-page-title": "112%", "type-brand-title": "112%"}
+STRETCH = {"type-display": "125%", "type-page-title": "112%", "type-brand-title": "112%", "type-stat": "112%"}
 fams = ""
 for key, stack in T["type"]["families"].items():
     face = "Archivo" if key == "sans" else "JetBrains Mono"
@@ -571,20 +572,23 @@ page("shadow", "Foundations", "Shadow", md_inline(T["shadow"]["note"]) + " Switc
 ])
 
 # Components
-ORDER = ["Button", "Tooltip", "Toast", "Panel", "Tab", "NavLink", "Field", "Pill", "Dialog", "ModeSwitch", "ProfileDropdown", "Toggle", "ValueBox", "Switch", "Progress", "Range"]
-LABEL = {"ModeSwitch": "Mode switch", "ValueBox": "Value box", "NavLink": "Nav link", "ProfileDropdown": "Profile dropdown"}
+ORDER = ["Button", "Tooltip", "Toast", "Panel", "Tab", "NavLink", "Field", "Pill", "Count", "Dialog", "StatCard", "PageHeading", "ModeSwitch", "ProfileDropdown", "Toggle", "ValueBox", "Switch", "Progress", "Callout", "Range"]
+LABEL = {"ModeSwitch": "Mode switch", "ValueBox": "Value box", "NavLink": "Nav link", "ProfileDropdown": "Profile dropdown", "StatCard": "Stat card", "PageHeading": "Page heading"}
 KEYS = {"Switch": [".switch", ".group-label"], "Progress": [".progress"], "Range": [".range"], "Button": [".btn"], "Toggle": [".toggle", ".toggle-knob", ".toggle-on", ".toggle-off"], "ModeSwitch": [".mode-switch"], "Field": [".field", ".field-label", ".field-hint", ".field-error"],
         "ValueBox": [".value-box"], "Pill": [".pill", ".pill-live", ".live-dot", ".live-badge", "airov-beacon"], "Toast": [".toast"], "NavLink": [".nav-link"], "Tab": [".tab"],
-        "ProfileDropdown": [".user-chip", ".menu", ".menu-item", ".avatar"], "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"]}
+        "ProfileDropdown": [".user-chip", ".menu", ".menu-item", ".avatar"], "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"],
+        "StatCard": [".stat-strip", ".stat", ".stat-value", ".stat-note"], "Callout": [".callout", ".callout-info", ".callout-warn", ".callout-alert", ".callout-ok"], "Count": [".count"], "PageHeading": [".page-title", ".page-lede"]}
 TWKEYS = {"Switch": [".switch", ".group-label"], "Progress": [".progress"], "Range": [".range"], "Button": [".btn", ".btn-sm", ".btn-lg", ".btn-icon", ".btn-primary", ".btn-secondary", ".btn-ghost", ".btn-danger"],
           "Toggle": [".toggle", ".toggle-knob", ".toggle-on", ".toggle-off"], "ModeSwitch": [".mode-switch", ".mode-switch-compact"],
           "Field": [".field", ".field-label"], "ValueBox": [".value-box"], "Pill": [".pill", ".pill-live", ".pill-idle", ".pill-warn", ".pill-alert", ".live-dot"],
           "NavLink": [".nav-link"], "Tab": [".tab"], "ProfileDropdown": [".user-chip", ".chevron", ".menu", ".menu-item"],
-          "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"]}
+          "Panel": [".panel", ".panel-title", ".eyebrow-stat"], "Dialog": [".dialog"], "Tooltip": ["[data-tip]"],
+          "StatCard": [".stat-strip", ".stat", ".stat-value", ".stat-note"], "Callout": [".callout", ".callout-info", ".callout-warn", ".callout-alert", ".callout-ok"], "Count": [".count"], "PageHeading": [".page-title", ".page-lede"]}
 HINT = {"Switch": "Click a row to turn its layer on or off.", "Progress": "Each tone shows a different state.", "Range": "Drag the thumb, or use the arrow keys.", "Button": "Hover, press and tab through the buttons.", "Toggle": "Click a switch to turn it on or off.", "ModeSwitch": "Click the sun or the moon: it switches this whole page.",
         "Field": "Click into a field to see its focus ring.", "ValueBox": "Hover the icon buttons to see their tooltips.", "Pill": "The live dot pulses unless reduced motion is on.",
         "NavLink": "Hover a link, or click one to make it current.", "Tab": "Click a tab to select it.", "ProfileDropdown": "Click the button to close and open the menu.", "Tooltip": "Both tooltips are shown open here.",
-        "Dialog": "Shown in place here; in the app it opens over a dimmed page."}
+        "Dialog": "Shown in place here; in the app it opens over a dimmed page.", "StatCard": "The last two cards show the warn and alert tones.",
+        "Callout": "Info, ok, warn and alert, top to bottom.", "Count": "Click a tab: the count on the selected tab turns blue.", "Panel": "List rows are divided by hairlines; cards inside a panel are filled."}
 for n in ORDER:
     rd = (DS / "components" / n / "README.md").read_text(); pv = (DS / "components" / n / "preview.html").read_text()
     body = re.search(r"<body>\n?(.*?)(<script>|</body>)", pv, re.S).group(1).strip()
@@ -777,8 +781,8 @@ page("class-reference", "Reference", "Class reference", "Which tokens each compo
 GROUP_ORDER = ["Getting started", "Foundations", "Components", "Reference"]
 NAV_ORDER = ["overview", "logo", "claude",
              "colour", "typography", "spacing", "size", "radius", "colour-mode", "shadow",
-             "c-button", "icons", "states", "c-tooltip", "c-toast", "c-panel", "c-tab", "c-navlink", "c-field", "c-pill",
-             "c-dialog", "c-modeswitch", "c-profiledropdown", "c-toggle", "c-valuebox", "c-switch", "c-progress", "c-range",
+             "c-button", "icons", "states", "c-tooltip", "c-toast", "c-panel", "c-tab", "c-navlink", "c-field", "c-pill", "c-count",
+             "c-dialog", "c-statcard", "c-pageheading", "c-modeswitch", "c-profiledropdown", "c-toggle", "c-valuebox", "c-switch", "c-progress", "c-callout", "c-range",
              "token-files", "class-reference"]
 for q in PAGES:
     if q["id"] not in NAV_ORDER: print(f"NOTE  page {q['id']} has no place in NAV_ORDER (build_docs.py): it goes last in {q['group']}")

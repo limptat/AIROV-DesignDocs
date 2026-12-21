@@ -12,7 +12,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
   <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="run-stream">Stream</button>
   <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="run-log">
-    Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span>
+    Log <span class="count">14</span>
   </button>
 </div>
 <div id="run-log" role="tabpanel">…</div>
@@ -20,7 +20,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 ## The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a mono 11px chip after the label.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 ## Look
 

@@ -90,8 +90,10 @@ TYPE_GROUPS = [
     {"name": "Display", "family": "sans", "styles": [
         st("type-display", "4.05rem", 0.97, 600, "Intelligence in Motion",
            "Login hero headline only, at font-stretch 125%, in two lines. Fluid in the app: clamp(2.2275rem, 4.6656vw, 4.05rem); 4.05rem is its largest size.", ls="-0.025em"),
-        st("type-page-title", "2rem", 1.25, 600, "No active session",
-           "The one headline of a page or empty state, at font-stretch 112%.", ls="-0.01em"),
+        st("type-page-title", "1.75rem", 1.25, 600, "Data sync",
+           "`.page-title`: the one headline of a page, at font-stretch 112%. An empty state's headline (Pilot's *No active session*) is 2rem.", ls="-0.01em"),
+        st("type-stat", "2rem", 1, 600, "1d 3h",
+           "`.stat-value`: a key figure on a stat card, at font-stretch 112% with tabular figures, in the logo colours. 24px under the Pilot player.", ls="-0.01em"),
         st("type-brand-title", "1.8rem", 1.25, 600, "AIROV Platform",
            "Product name under the logo on the login panel, at font-stretch 112%.", ls="-0.01em"),
     ]},
@@ -103,8 +105,8 @@ TYPE_GROUPS = [
     {"name": "Text", "family": "sans", "styles": [
         st("type-lead", "18px", 1.625, 400, "Run offshore missions from shore.",
            "Intro on the login panel, 20px from 640px wide; `color-ice` at 70%."),
-        st("type-body-lg", "16px", 1.625, 400, "Start a session to get an RTMP server and stream key.",
-           "Paragraph under a page title, `color-ice` at 65%."),
+        st("type-body-lg", "15px", 1.625, 400, "Start a session to get an RTMP server and stream key.",
+           "`.page-lede`: the sentence under a page title, `color-ice` at 60%: a step smaller and quieter than panel titles."),
         st("type-body", "14px", "20px", 400, "Paste these into OBS or your ROV encoder.",
            "Default UI text: fields, list rows, menu items (500), toasts. Explanatory paragraphs in panels and dialogs use line height 1.625."),
         st("type-button", "14px", "20px", 600, "Start session", "`.btn` labels; `.btn-sm` is 13px, `.btn-lg` 16px."),

@@ -1,27 +1,27 @@
-<!-- @dsCard group="Surfaces" height=236 -->
+<!-- @dsCard group="Surfaces" height=300 -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Panel — preview</title></head>
 <body>
 <div class="ds-stage ds-col">
-  <ol class="grid gap-3 sm:grid-cols-2" aria-label="How streaming works">
-    <li class="panel p-5">
-      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">1</span>
-      <h2 class="mt-4 text-base font-semibold">Start a session</h2>
-      <p class="mt-1 text-sm leading-relaxed text-ice/60">You get an RTMP server address and a private stream key.</p>
-    </li>
-    <li class="panel p-5">
-      <span class="grid size-8 place-items-center rounded-full border border-electric/40 font-mono text-sm text-electric">2</span>
-      <h2 class="mt-4 text-base font-semibold">Connect your encoder</h2>
-      <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
-    </li>
-  </ol>
-  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Uptime</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Bitrate</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">6.2 Mbps</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Resolution</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">1920×1080</dd></div>
-    <div class="panel px-4 py-3"><dt class="eyebrow-stat">Watching</dt><dd class="mt-1 font-mono text-lg text-electric light:text-signature">3</dd></div>
-  </dl>
+  <section class="panel">
+    <div class="flex items-center justify-between gap-3 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10">
+      <h2 class="panel-title">Devices <span class="count ml-1.5">3</span></h2>
+      <button type="button" class="btn btn-secondary btn-sm">Add device</button>
+    </div>
+    <ul class="divide-y divide-ice/[0.07] light:divide-ice/10">
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-electric light:bg-sea" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Kikeh FPSO</span><span class="pill pill-idle h-6 px-2.5 text-xs">Syncing</span></li>
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-aqua light:bg-[#00A08E]" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Natuna support vessel</span><span class="pill pill-live h-6 px-2.5 text-xs">Online</span></li>
+      <li class="flex items-center gap-3 px-5 py-3"><span class="size-2 shrink-0 rounded-full bg-ice/30" aria-hidden="true"></span><span class="min-w-0 flex-1 truncate font-semibold">Aberdeen backup</span><span class="pill pill-idle h-6 px-2.5 text-xs">Offline</span></li>
+    </ul>
+  </section>
+  <section class="panel p-5">
+    <h2 class="panel-title">Registered people <span class="count ml-1.5">2</span></h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+      <li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-sea/25 text-sm font-semibold text-electric light:bg-sea/10 light:text-signature">JT</span><span class="min-w-0 leading-tight"><span class="block truncate font-semibold">J. Tan</span><span class="block truncate text-[13px] text-ice/60">Diver supervisor</span></span></li>
+      <li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-sea/25 text-sm font-semibold text-electric light:bg-sea/10 light:text-signature">AR</span><span class="min-w-0 leading-tight"><span class="block truncate font-semibold">A. Rahman</span><span class="block truncate text-[13px] text-ice/60">ROV pilot, Kikeh</span></span></li>
+    </ul>
+  </section>
 </div>
 </body>
 </html>

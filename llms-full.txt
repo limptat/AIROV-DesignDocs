@@ -6,7 +6,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 
 ## Rules for building AIROV screens
 
-- Build screens from AIROV's component classes: `.btn`, `[data-tip]`, `.toast`, `.panel`, `.tab`, `.nav-link`, `.field`, `.pill`, `.dialog`, `.mode-switch`, `.user-chip`, `.menu`, `.toggle`, `.value-box`, `.switch`, `.progress`, `.range`. Use the markup each component gives, add its variant class where it has them (for example `btn-primary`), and don't restyle the classes or rebuild them from utilities.
+- Build screens from AIROV's component classes: `.btn`, `[data-tip]`, `.toast`, `.panel`, `.tab`, `.nav-link`, `.field`, `.pill`, `.count`, `.dialog`, `.stat-strip`, `.page-title`, `.mode-switch`, `.user-chip`, `.menu`, `.toggle`, `.value-box`, `.switch`, `.progress`, `.callout`, `.range`. Use the markup each component gives, add its variant class where it has them (for example `btn-primary`), and don't restyle the classes or rebuild them from utilities.
 - Take every colour from the AIROV tokens: as Tailwind utilities (`bg-abyss`, `bg-trench`, `text-ice/70`, `border-ice/10`, `bg-sea`) or as CSS variables (`var(--color-trench)`). Never use Tailwind's default palette (`blue-500`, `gray-800`) or a hex value of your own.
 - Spacing, sizes and corners use Tailwind's standard scale on a 4px grid, as the tokens list. Controls are 40px tall (`h-10`), 32px in dense toolbars, 48px only for the one main action of an empty state.
 - Archivo (`font-sans`) for everything you read; JetBrains Mono (`font-mono`) for machine values: stream keys, IDs, addresses, telemetry, counters.
@@ -41,7 +41,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 - Grounds, from back to front: `color-abyss` page → `color-trench` panels and dialogs → `color-hull` menus, toasts and raised controls.
 - Text is `color-ice`. Secondary text is `color-ice` at reduced opacity: 70% for supporting lines, 60–65% for paragraphs, 50–55% for metadata. In light mode, use 72% or more for anything under 24px so it stays at least 4.5:1.
 - Hairlines and tints are `color-ice` at low opacity, never a grey: 7% panel borders, 8–10% control borders, 14% field borders; 3–6% fills on quiet buttons, 10% when pressed.
-- One primary action per view, in `color-sea` with a white label.
+- One primary action per view, in `color-sea` with a white label. Buttons inside panels and cards are secondary. A primary button you can't use yet turns neutral; a busy one keeps its colour.
 - `color-electric` is for focus, selection and signal only. `color-aqua` means live or healthy and nothing else. `color-warn` means waiting or caution. `color-alert` means error or destructive.
 - Status pills put the status colour on a 10% tint of itself with a 30% border (`.pill-live`, `.pill-warn`, `.pill-alert`).
 - Vision colours its data ports by type: image `color-sea`, telemetry `color-aqua`, predictions `color-warn`, QC `color-mist`. Ports connect only when the type matches.
@@ -72,12 +72,21 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 - Dialogs dim the page with `color-abyss` at 72% and a 4px blur (light mode: navy at 32%).
 - Toasts and the sticky header are slightly translucent (`color-hull` at 95%, `color-abyss` at 85%) with a backdrop blur.
 
+### Hierarchy
+
+- The eye goes first to what the page is for: the page heading and its one primary action, then the panels of work, then everything else.
+- Every page opens the same way: `.page-title`, one sentence of `.page-lede` (15px, `color-ice` 60%), the status and actions on the right. An action for one panel goes in that panel's header (Sync's *Pause all* beside *Add folder*).
+- Key figures sit on filled cards (`.stat`) with no outline and no shadow, a level below the panels: `color-sea` 6% by day (the same fill as Pilot's *How streaming works* cards), a flat 5% `color-ice` fill at night, each with an icon for what it measures. The figure leads; a figure that blocks the work fills its card in `color-alert`, one that needs attention colours only the figure.
+- Callouts are filled, like a toast: no border, a soft fill in their tone, the icon in a round badge. Keep them for what matters on the page.
+- Every count beside a label is one filled badge (`.count`); on the selected tab or an active chip it turns blue.
+- Inside a panel, cards are filled rather than outlined, and list rows are divided by 1px `color-ice` hairlines (7%, 10% by day).
+
 ### States
 
 - **Focus**: every interactive element shows a solid 2px `color-electric` outline with a 2px offset on keyboard focus (`:focus-visible`). Fields show focus with a `color-electric` border and a 4px ring at 15%.
 - **Hover**: raise the fill or text one step (`color-ice` 6% → 10% fill; 60% → 100% text). Primary buttons go to `#0A78F2` on hover and `#0560C9` when pressed.
 - **Current / selected**: full-strength text plus a 2px underline, `color-electric` in dark mode and `color-sea` in light (`.nav-link`, `.tab`).
-- **Disabled**: 50% opacity and a not-allowed cursor. A disabled button shows no tooltip.
+- **Disabled**: 50% opacity and a not-allowed cursor. A disabled button shows no tooltip. A disabled primary button turns neutral instead (`color-ice` 7% fill); with `aria-busy="true"` it keeps its colour.
 - **Invalid**: `color-alert` border and ring, with the message in words below the field.
 - **On / off**: `.toggle` turns `color-aqua` with the knob on the right.
 
@@ -96,6 +105,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 - Line icons on a 24px grid, 2px stroke, round caps and joins, no fill, drawn inline as SVG with `stroke="currentColor"` so they take the text colour. They come from Lucide (lucide.dev, ISC License): take any new icon from Lucide, so it matches.
 - Default size 16px (`size-4`) beside 13–14px text, 20px (`size-5`) in large buttons. A confirmation tick uses a 2.5px stroke.
 - A solid glyph only where a shape must read at a glance: the play triangle in "Start session".
+- In callouts the icon sits in a round badge of the callout's tone (16px icon, 30px badge). On stat cards it stands alone at the top right, 18px, muted grey (`color-ice` 45%) with a 1.75 stroke and no background.
 - Icon-only buttons always have an `aria-label` and a tooltip with the same words (`data-tip`).
 
 ## Tokens
@@ -126,13 +136,14 @@ Dark is the default mode. Names match the Tailwind v4 theme in `tailwind/styles.
 | Style | Size / line height / weight | Tailwind | Use |
 | --- | --- | --- | --- |
 | `type-display` | 4.05rem / 0.97 / 600 / -0.025em / width 125% | `text-[clamp(2.2275rem,4.6656vw,4.05rem)] font-semibold leading-[0.97] tracking-[-0.025em] [font-stretch:125%]` | Login hero headline only, at font-stretch 125%, in two lines. Fluid in the app: clamp(2.2275rem, 4.6656vw, 4.05rem); 4.05rem is its largest size. |
-| `type-page-title` | 2rem / 1.25 / 600 / -0.01em / width 112% | `text-[2rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]` | The one headline of a page or empty state, at font-stretch 112%. |
+| `type-page-title` | 1.75rem / 1.25 / 600 / -0.01em / width 112% | `text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]` | `.page-title`: the one headline of a page, at font-stretch 112%. An empty state's headline (Pilot's *No active session*) is 2rem. |
+| `type-stat` | 2rem / 1 / 600 / -0.01em / width 112% | `text-[2rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]` | `.stat-value`: a key figure on a stat card, at font-stretch 112% with tabular figures, in the logo colours. 24px under the Pilot player. |
 | `type-brand-title` | 1.8rem / 1.25 / 600 / -0.01em / width 112% | `text-[1.8rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]` | Product name under the logo on the login panel, at font-stretch 112%. |
 | `type-title-xl` | 20px / 28px / 600 | `text-xl font-semibold` | Heading of a main work area (the Pilot console preview). |
 | `type-title-lg` | 18px / 28px / 600 | `text-lg font-semibold` | Dialog titles, state headings, vehicle card names. |
 | `type-title` | 16px / 24px / 600 | `text-base font-semibold` | `.panel-title`: panel and step headings. |
 | `type-lead` | 18px / 1.625 / 400 | `text-lg leading-relaxed sm:text-xl` | Intro on the login panel, 20px from 640px wide; `color-ice` at 70%. |
-| `type-body-lg` | 16px / 1.625 / 400 | `text-base leading-relaxed` | Paragraph under a page title, `color-ice` at 65%. |
+| `type-body-lg` | 15px / 1.625 / 400 | `text-[15px] leading-relaxed` | `.page-lede`: the sentence under a page title, `color-ice` at 60%: a step smaller and quieter than panel titles. |
 | `type-body` | 14px / 20px / 400 | `text-sm` | Default UI text: fields, list rows, menu items (500), toasts. Explanatory paragraphs in panels and dialogs use line height 1.625. |
 | `type-button` | 14px / 20px / 600 | `text-sm font-semibold` | `.btn` labels; `.btn-sm` is 13px, `.btn-lg` 16px. |
 | `type-label` | 13px / 1.5 / 500 | `text-[13px] font-medium` | `.field-label`, `.pill` text, `.btn-sm` labels. |
@@ -212,7 +223,7 @@ Buttons start, confirm and cancel things; `.btn` plus one colour variant and, if
 
 #### When to use
 
-- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view.
+- **`btn-primary`** (Sea Blue, white label): the one action the view is for. One per view: *Start session*, *Run*, *Register person*, a dialog's confirm. Buttons inside panels and cards are secondary, even when they repeat on every card (*Watch stream*).
 - **`btn-secondary`**: the other choices beside it, and the safe choice in a confirmation ("Keep streaming").
 - **`btn-ghost`**: quiet actions in toolbars, panels and value boxes (Copy, Show, Cancel).
 - **`btn-danger`**: actions that stop or delete something ("End session"). Always behind a confirmation dialog.
@@ -241,6 +252,12 @@ A verb-first label in sentence case, an optional 16px icon (20px in `btn-lg`) be
 #### States
 
 Hover raises the fill one step; primary goes to `#0A78F2`, pressed `#0560C9`. Keyboard focus: 2px `color-electric` outline, 2px offset. Disabled: 50% opacity, not-allowed cursor, no tooltip.
+
+A **primary button you can't use yet turns neutral** (`color-ice` 7% fill, 50% label, full opacity), so it stops being the loudest thing on the page and the eye goes to what can be done. A **busy** primary (`aria-busy="true"` with `disabled`, as the login's *Entering…*) keeps its colour at 80% opacity: it is working, not unavailable.
+
+```html
+<button type="submit" class="btn btn-primary" disabled aria-busy="true">Entering…</button>
+```
 
 #### Don't
 
@@ -307,23 +324,31 @@ The basic container: a `color-trench` card with a 7% `color-ice` hairline and `r
 
 #### When to use
 
-Group one topic on a page: a step, a settings block, a session's details, a stream list. Panels sit on `color-abyss`. Don't nest panels; inside a panel, separate parts with a 1px `color-ice` 7–8% rule.
+Group one topic on a page: a settings block, a session's details, a list of folders or devices. Panels are the page's work, so they sit on `color-abyss` with a hairline. Key figures sit a level below them, on flat, filled cards (**Stat card**).
+
+#### Inside a panel
+
+- Don't nest panels. Separate the header from the content with a 1px `color-ice` 7% rule (10% in light mode).
+- A count beside the title is a **Count** badge: `<span class="count ml-1.5">3</span>`.
+- **List rows are divided by a 1px hairline**: `divide-y divide-ice/[0.07] light:divide-ice/10` on the list (Sync's folders and devices).
+- **Cards inside a panel are filled, not outlined**: `rounded-xl bg-ice/[0.04] p-3`, `light:bg-sea/[0.05]` (registered people, Vision's models and events). A border inside a bordered panel only adds noise.
 
 #### Markup
 
 ```html
-<section class="panel p-5">
-  <h2 class="panel-title">Connect your encoder</h2>
-  <p class="mt-1 text-sm leading-relaxed text-ice/60">Paste both into OBS or your ROV's encoder and start streaming.</p>
+<section class="panel">
+  <div class="flex items-center justify-between gap-3 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10">
+    <h2 class="panel-title">Devices <span class="count ml-1.5">3</span></h2>
+    <button type="button" class="btn btn-secondary btn-sm">Add device</button>
+  </div>
+  <ul class="divide-y divide-ice/[0.07] light:divide-ice/10">
+    <li class="flex items-center gap-3 px-5 py-3">…</li>
+    <li class="flex items-center gap-3 px-5 py-3">…</li>
+  </ul>
 </section>
 
-<!-- Stat tiles: a small label (.eyebrow-stat) over a value in the logo colours -->
-<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-  <div class="panel px-4 py-3">
-    <dt class="eyebrow-stat">Uptime</dt>
-    <dd class="mt-1 font-mono text-lg text-electric light:text-signature">00:12:04</dd>
-  </div>
-</dl>
+<!-- A filled card inside a panel -->
+<li class="flex items-center gap-3 rounded-xl bg-ice/[0.04] p-3 light:bg-sea/[0.05]">…</li>
 ```
 
 #### The consumer provides
@@ -348,7 +373,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 <div role="tablist" aria-label="Run output" class="flex gap-5 border-b border-ice/[0.07] px-4">
   <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="run-stream">Stream</button>
   <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="run-log">
-    Log <span class="rounded-full bg-ice/10 px-1.5 font-mono text-[11px]">14</span>
+    Log <span class="count">14</span>
   </button>
 </div>
 <div id="run-log" role="tabpanel">…</div>
@@ -356,7 +381,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 #### The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a mono 11px chip after the label.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 #### Look
 
@@ -469,6 +494,25 @@ A status label: one or two words on a 10% tint of the status colour, with a 30% 
 
 Contrast: in light mode `pill-live` text on its own tint is 3.97:1, under 4.5:1. That is the source value, kept and flagged; the other pills pass in both modes.
 
+### Count
+
+How many things a label stands for, in one filled badge beside it: tabs, panel titles, filter chips and the Layers button.
+
+#### When to use
+
+Every count beside a label takes this badge, so counts look the same everywhere: Vision's *Results* and *Log* tabs and node library groups, *Shared folders*, *Devices* and *Registered people*, *Layers*, and a Fleet filter chip with two or more options ticked (*Region* with a badge of 2; with one ticked the chip shows that option's name). Live counts that are a status (*27 live*) are a **Pill**.
+
+#### Markup
+
+```html
+<button type="button" role="tab" class="tab" aria-selected="true">Log <span class="count">10</span></button>
+<h2 class="panel-title">Shared folders <span class="count ml-1.5">5</span></h2>
+```
+
+#### Look
+
+20px high and at least 20px wide, `radius-full`, 11px semibold tabular figures in Archivo: `color-ice` 75% on a 10% fill (80% on 8% by day). On the selected tab (`aria-selected="true"`) or an active filter chip (`data-active`) it turns `color-electric` 20% with full-strength text at night, and `color-sea` with white text by day.
+
 ### Dialog
 
 A modal on `color-trench` (`radius-2xl`, `shadow-dialog`, up to 32rem wide) over a dimmed, blurred page.
@@ -499,6 +543,81 @@ Opening it with `showModal()`, a question as the title, the consequence in the b
 #### Backdrop
 
 `color-abyss` at 72% with a 4px blur; light mode navy at 32%.
+
+### Stat card
+
+A page's key figures as filled cards with no shadow, so they sit a level below the panels of work around them: a soft Sea Blue fill by day, flat at night. The label sits above with an icon for what the card measures, and the figure leads.
+
+#### When to use
+
+- The two to four figures that sum up a page, under its heading: Sync's device, version, uptime and overall sync.
+- Readouts beside the main content: Pilot's uptime, bitrate, resolution and viewers under the live player, a step smaller (`text-2xl`, `max-sm:text-xl`) so the player keeps the lead.
+- Not for a list of values in a card (use a `dl` with `.eyebrow-stat` labels), and not for anything you act on.
+
+#### Markup
+
+```html
+<dl class="stat-strip">
+  <div class="stat">
+    <dt>
+      Uptime
+      <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+      </svg>
+    </dt>
+    <dd class="stat-value">1d 3h</dd>
+    <dd class="stat-note">Since 14 Dec, 11:09</dd>
+  </div>
+  <!-- Needs attention: only the figure takes the tone -->
+  <div class="stat" data-tone="warn">…</div>
+  <!-- Blocks the work: the whole card fills in the tone -->
+  <div class="stat" data-tone="alert">…</div>
+</dl>
+```
+
+#### Look
+
+- `.stat-strip`: two columns, four from 1024px, a 12px gap. Change the columns with utilities where the strip is narrower (`lg:grid-cols-2 xl:grid-cols-4`).
+- `.stat`: `radius-2xl`, 20px by 16px padding, with no outline and no shadow in either mode. At night a flat `color-ice` 5% fill. By day `color-sea` at 6% (`light:bg-sea/[0.06]`), the same fill as Pilot's *How streaming works* cards.
+- The label (`dt`): 13px medium, `color-ice` 60% (70% by day).
+- The icon: an 18px Lucide icon inside the `dt`, after the label, for what the card measures. It sits at the top right with no background, quiet: `color-ice` 45% (50% by day) with a thinner 1.75 stroke set by the stylesheet, so it never competes with the figure. In the warn and alert tones it takes the tone. Strokes are never clipped (`overflow: visible`). Sync uses server, tag, clock and refresh-cw; Pilot uses clock, activity, monitor and eye. It is decorative (`aria-hidden="true"`): the label says what the figure is.
+- `.stat-value`: 2rem semibold at font-stretch 112%, tabular figures, in the logo colours: `color-electric` at night, `color-signature` by day. It never wraps; a value too long for its card is cut with an ellipsis.
+- `.stat-note`: 12px, `color-ice` 55%. Colour a good note in its status (`text-aqua`).
+
+#### Tones
+
+- `data-tone="warn"`: needs attention. Only the figure turns `color-warn`.
+- `data-tone="alert"`: blocks the work. The card fills with `color-alert` 12% (8% by day) and the figure turns `color-alert`.
+- Colour is never the only cue: the label and the note say what is wrong.
+
+### Page heading
+
+Every page opens the same way: a title, then one sentence on what the page is for, with the page's status and actions on the right.
+
+#### When to use
+
+At the top of each page that isn't a full-screen tool: Sync, Faces, and Pilot's *No active session*. The page's one primary action, if it has one, sits here on the right (*Start session*); Sync shows how the site is connected (*Cloud-relayed*). An action that belongs to one panel goes in that panel's header instead: Sync's *Pause all* sits beside *Add folder*.
+
+#### Markup
+
+```html
+<div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+  <div class="max-w-2xl">
+    <h1 class="page-title">Data sync</h1>
+    <p class="page-lede">Recordings, survey files and AI results stay in step between every vessel and shore.</p>
+  </div>
+  <span class="pill pill-warn shrink-0">
+    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+    Cloud-relayed
+  </span>
+</div>
+```
+
+#### Look
+
+- `.page-title`: 1.75rem semibold at font-stretch 112%, `-0.01em` tracking (`type-page-title`). An empty state's headline (Pilot) is 2rem.
+- `.page-lede`: 15px, line height 1.625, `color-ice` 60%, at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
 
 ### Mode switch
 
@@ -711,6 +830,44 @@ A 6px bar that fills to show how far something has got: a folder syncing, the ov
 #### The consumer provides
 
 The width of the inner `span` (0–100%), `aria-valuenow` kept in step, and an accessible name. Put the number or state in text beside the bar too, such as *Syncing · 64%*: the bar alone isn't enough. The fill eases to its new width over 700ms (none with reduced motion).
+
+### Callout
+
+A short message in the page about what is going on and what to do: one sentence of each. Filled, like a toast: no border, a soft fill in its tone, and the icon in a round badge of the same tone.
+
+#### When to use
+
+- **`callout-info`**: something worth knowing before you go on.
+- **`callout-ok`**: a check passed (Faces: *Face found*).
+- **`callout-warn`**: something works, but worse than it could (Sync: *Why relayed?*), or a check failed in a way you can fix (*No face found in this photo*).
+- **`callout-alert`**: what blocks the work. It is warm: a coral between `color-alert` and `color-warn`, on a peach fill by day.
+- Keep callouts for what matters on this page. A note about who can do something is one quiet line of text, not a callout. A message about something that just happened is a **Toast**.
+
+#### Markup
+
+```html
+<div class="callout callout-warn">
+  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">…</svg>
+  <p>No face found in this photo. Try a clearer, front-facing one.</p>
+</div>
+
+<!-- With a title: align the badge to the top -->
+<div class="callout callout-warn items-start">
+  <svg class="size-4" …>…</svg>
+  <div class="min-w-0">
+    <p class="font-semibold">Why relayed?</p>
+    <p class="mt-0.5 text-ice/75">…</p>
+  </div>
+</div>
+```
+
+#### Look
+
+`radius-xl`, 16px by 12px padding, 14px text with line height 1.625 (13px for longer notes in a side panel). Fills: `color-electric` 8% (`color-sea` 7% by day), `color-aqua` 9%, `color-warn` 10% (9% by day). The icon, the first child, is 16px in a 30px round badge of its tone at 16%: the badge and its colour come from the stylesheet, so the icon needs no colour class.
+
+#### The consumer provides
+
+The icon (16px), the words, and `role="status"` or `aria-live="polite"` when the callout appears in response to something, as Faces' photo check does.
 
 ### Range
 
