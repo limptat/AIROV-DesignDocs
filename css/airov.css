@@ -2147,13 +2147,13 @@
 .sonar-dot-pulse {
   width: 0.75rem;
   height: 0.75rem;
-  background: var(--color-aqua);
+  background: #00CCFF;
 }
 .sonar-dot-core {
   width: 0.75rem;
   height: 0.75rem;
-  background: var(--color-aqua);
-  box-shadow: 0 0 0 6px rgb(69 214 197 / 0.16), 0 0 28px 6px rgb(69 214 197 / 0.45);
+  background: #00CCFF;
+  box-shadow: 0 0 0 6px rgb(0 204 255 / 0.16), 0 0 28px 6px rgb(0 204 255 / 0.45);
 }
 .sonar-dot-vehicle {
   position: absolute;
@@ -2284,10 +2284,10 @@
   color: #00A08E;
 }
 [data-color-mode="light"] :is(.sonar-dot-pulse, .sonar-dot-core) {
-  background: #00A08E;
+  background: #026BE3;
 }
 [data-color-mode="light"] .sonar-dot-core {
-  box-shadow: 0 0 0 6px rgb(0 160 142 / 0.16), 0 0 28px 6px rgb(0 160 142 / 0.4);
+  box-shadow: 0 0 0 6px rgb(2 107 227 / 0.16), 0 0 28px 6px rgb(2 107 227 / 0.4);
 }
 [data-color-mode="light"] .sonar-dot-vehicle {
   stroke: #026BE3;
