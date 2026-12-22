@@ -94,7 +94,7 @@ TYPE_GROUPS = [
            "`.page-title`: the one headline of a page, at font-stretch 112%. An empty state's headline (Pilot's *No active session*) is 2rem.", ls="-0.01em"),
         st("type-stat", "2rem", 1, 600, "1d 3h",
            "`.stat-value`: a key figure on a stat card, at font-stretch 112% with tabular figures, in the logo colours. 24px under the Pilot player.", ls="-0.01em"),
-        st("type-brand-title", "1.8rem", 1.25, 600, "AIROV Platform",
+        st("type-brand-title", "1.8rem", 1.25, 600, "AIROV",
            "Product name under the logo on the login panel, at font-stretch 112%.", ls="-0.01em"),
     ]},
     {"name": "Headings", "family": "sans", "styles": [

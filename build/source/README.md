@@ -1,4 +1,4 @@
-AIROV is an AI-enabled remote operations platform: operators on shore pilot, stream and analyse underwater vehicles (ROVs) working offshore. Tagline: **Intelligence in Motion**. The visual direction is *Deep Ocean Technology*: dark navy depths, light that reads like sonar and instrument glow, precise geometry. Personality: intelligent, precise, reliable, innovative, industrial. The product is dark by default, with a light mode for daylight rooms. Write the name in capitals, **AIROV**; the product is **AIROV Platform**.
+AIROV is an AI-enabled remote operations platform: operators on shore pilot, stream and analyse underwater vehicles (ROVs) working offshore. Tagline: **Intelligence in Motion**. The visual direction is *Deep Ocean Technology*: dark navy depths, light that reads like sonar and instrument glow, precise geometry. Personality: intelligent, precise, reliable, innovative, industrial. The product is dark by default, with a light mode for daylight rooms. Write the name in capitals, **AIROV**; the product is **AIROV**.
 
 Developers: the **For developers** section has every token as copy-ready Tailwind, CSS, TypeScript and DTCG JSON.
 
