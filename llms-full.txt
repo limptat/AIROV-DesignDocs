@@ -911,6 +911,7 @@ A slider for a value on a scale, such as the opacity of seabed mosaics on the Fl
 
 - `.globe-backdrop`: Behind the Fleet globe. Dark: two layers of stars that drift a little as the globe turns (viewer.js sets --sky-x / --sky-y). Light: a dot grid that fades toward the edges.
 - `.globe-clouds`, `.globe-clouds-far`, `.globe-clouds-near`: Light mode: soft, subtle clouds drift slowly behind the Fleet globe, in two layers: low puffy clouds (img/clouds-near.png) and thin, wispy high clouds (clouds-far.png), slower, for depth. Both are mostly white with only a faint shade, so they stay in the background. The images were rendered once from SVG fractal turbulence (feTurbulence + feDisplacementMap) and are shown a little larger than saved, which their softness hides. Each tile repeats seamlessly left to right; a layer is one tile wider than the view and slides left by one tile per loop, so the loop never shows a seam. The clouds fade in and out at the left and right edges. Hidden in dark mode (stars there); still when reduced motion is asked for.
+- `.strip`: A row of links or tabs that scrolls sideways when the window is too narrow for it: no scrollbar, and the edge that hides more fades out. initStrips in app.js sets data-fade and brings the current item into view.
 - `.scroll-thin`: Thin, quiet scrollbar for lists and panels that scroll.
 - `.logo-for-dark`, `.logo-for-light`: Logo that swaps with the mode: <img class="logo-for-dark"> + <img class="logo-for-light">
 - `.brand-depth`: Login: the depth gradient behind the brand panel.

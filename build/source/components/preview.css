@@ -2615,6 +2615,23 @@
       translate: calc(var(--tile) * -1) 0;
     }
   }
+  .strip {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip[data-fade="end"] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .strip[data-fade="start"] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+  .strip[data-fade="both"] {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent);
+  }
   .scroll-thin {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, #EAF2F5 15%, transparent) transparent;
@@ -2946,6 +2963,19 @@
     animation: none;
     opacity: 1;
     stroke-dashoffset: 0;
+  }
+}
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [data-param]), select, textarea {
+    font-size: 1rem;
+  }
+  .link, .toggle, .switch, .tap {
+    position: relative;
+  }
+  .link::before, .toggle::before, .switch::before, .tap::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.375rem;
   }
 }
 @property --tw-divide-y-reverse {
