@@ -382,13 +382,13 @@ For Style Dictionary, or Tokens Studio if the team ever wants the same values in
 
 ## Colour mode
 
-In any framework, keep the mode in your state or a small service that writes `data-color-mode` on `<html>` and saves the choice under `ash-family.colorMode`, the key ASH, its four products and their docs share. `js/color-mode.js` does all of it, and takes the choice along with every link. Keep this in the `<head>` of `index.html` so the first paint is already in the right mode:
+In any framework, keep the mode in your state or a small service that writes `data-color-mode` on `<html>` and saves the choice under `airov.colorMode.platform`. `js/color-mode.js` does all of it, with `data-own-mode` on `<html>`, and takes the choice along with every link. The login page always opens in dark (`data-own-mode="dark"`). Keep this in the `<head>` of `index.html` so the first paint is already in the right mode:
 
 ```html
 <script>
   (function () {{
     var m = null;
-    try {{ m = localStorage.getItem('ash-family.colorMode'); }} catch (e) {{}}
+    try {{ m = localStorage.getItem('airov.colorMode.platform'); }} catch (e) {{}}
     document.documentElement.dataset.colorMode = m === 'light' ? 'light' : 'dark';
   }})();
 </script>

@@ -5,7 +5,7 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
   /* ── Colour mode ── js/color-mode.js does all of it: build_docs.py puts that script in the <head> of this page,
-        so the docs keep, carry and switch the mode the same way as every other page of the ASH family. */
+        so the docs keep, carry and switch the mode the same way as the ASH website and its other Design Docs. */
 
   /* ── Copy ── */
   const outlet = $('.toast-outlet');

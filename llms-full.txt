@@ -10,7 +10,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 - Take every colour from the AIROV tokens: as Tailwind utilities (`bg-abyss`, `bg-trench`, `text-ice/70`, `border-ice/10`, `bg-sea`) or as CSS variables (`var(--color-trench)`). Never use Tailwind's default palette (`blue-500`, `gray-800`) or a hex value of your own.
 - Spacing, sizes and corners use Tailwind's standard scale on a 4px grid, as the tokens list. Controls are 40px tall (`h-10`), 32px in dense toolbars, 48px only for the one main action of an empty state.
 - Archivo (`font-sans`) for everything you read; JetBrains Mono (`font-mono`) for machine values: stream keys, IDs, addresses, telemetry, counters.
-- Dark mode is the default. Light mode swaps the same tokens under `data-color-mode="light"` on `<html>`, so never write a separate light colour into a component. Load `js/color-mode.js` in the `<head>`, before the stylesheet. Put `data-color-mode="dark"` on an area that must stay dark, such as video.
+- Dark mode is the default. Light mode swaps the same tokens under `data-color-mode="light"` on `<html>`, so never write a separate light colour into a component. Load `js/color-mode.js` in the `<head>`, before the stylesheet, with `data-own-mode` on `<html>` (`data-own-mode="dark"` on the login page, which always opens in dark). Put `data-color-mode="dark"` on an area that must stay dark, such as video.
 - State lives in attributes, and the styles follow them: `aria-checked` on switches, `aria-selected` on tabs, `aria-current="page"` on nav links, `aria-pressed` on toggle buttons, `aria-invalid` on fields, and `disabled`. Bind your framework's state to these attributes.
 - One primary button (`btn-primary`) per view. `btn-danger` is only for stop and delete, behind a confirmation dialog.
 - Icon-only buttons need an `aria-label` and a `data-tip` tooltip with the same words. Keep the visible focus outline on everything interactive.
@@ -22,7 +22,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 1. Download the AIROV Design Kit (`airov-design-kit.zip`) and unzip it.
 2. With Tailwind CSS v4, use `tailwind/styles.css` as the main CSS file: it already imports Tailwind. Without Tailwind, link `css/airov.css` instead.
 3. Put `fonts/` and `img/` in the static folder (`public/` in most frameworks).
-4. Load `js/color-mode.js` in the `<head>`, before the stylesheet, so the page never flashes the wrong mode.
+4. Load `js/color-mode.js` in the `<head>`, before the stylesheet, so the page never flashes the wrong mode. Put `data-own-mode` on `<html>`, and `data-own-mode="dark"` on the login page.
 
 ## Brand
 
@@ -638,7 +638,7 @@ In the app header (and at the top of the login panel). One per screen area; any 
 
 #### The consumer provides
 
-Nothing else: `js/color-mode.js` runs every switch on the page. It sets `data-color-mode` on `<html>`, saves the choice (`ash-family.colorMode`, shared by the whole ASH family), takes it along with every link, updates `aria-pressed` on every switch and the `theme-color` meta. See **Dark and light mode**.
+Nothing else: `js/color-mode.js` runs every switch on the page. It sets `data-color-mode` on `<html>`, saves the choice (`airov.colorMode.platform`, on pages with `data-own-mode` on `<html>`), takes it along with every link, updates `aria-pressed` on every switch and the `theme-color` meta. See **Dark and light mode**.
 
 #### Look
 
@@ -923,7 +923,9 @@ A slider for a value on a scale, such as the opacity of seabed mosaics on the Fl
 ## Dark and light mode
 
 - `data-color-mode="dark"` (the default) or `"light"` on `<html>` sets the mode. The colour tokens are redefined under it, so every `bg-*`, `text-*` and `border-*` follows on its own.
-- `js/color-mode.js` sets the mode before the first paint, saves the choice in `localStorage` (`ash-family.colorMode`, shared by ASH, its products and their docs, and `airov.colorMode`), keeps open tabs in step and adds the mode to every link (`page.html#dark`), so it goes along to sites at another address. From your own code: `AIROV.colorMode.set('light')`, `.toggle()`, `.get()`, and `.subscribe(fn)` to redraw canvas drawings when the mode changes.
+- `js/color-mode.js` sets the mode before the first paint, saves the choice, keeps open tabs in step and adds the mode to every link (`home.html#dark`), so it also stays where storage is blocked. From your own code: `AIROV.colorMode.set('light')`, `.toggle()`, `.get()`, and `.subscribe(fn)` to redraw canvas drawings when the mode changes.
+- `data-own-mode` on `<html>` gives AIROV a mode of its own, apart from the ASH website, saved in `localStorage` under `airov.colorMode.platform`. Put it on every page. Without it, a page shares its mode with the ASH website (`ash-family.colorMode`).
+- `data-own-mode="dark"` on `<html>` is for the login page: it always opens in dark. A switch made there holds in that tab (`sessionStorage`) and goes along on sign-in.
 - `data-color-mode="dark"` on any element keeps that area dark inside a light page (video and sonar always do).
 - With Tailwind, the `light:` variant is for the rare change only light mode needs; it skips anything inside a forced-dark area.
 - Canvas, D3 and WebGL drawings can't read CSS variables: import the palette from `tokens/airov-colors.ts` and redraw when the mode changes.
