@@ -43,7 +43,7 @@ Developers: the **For developers** section has every token as copy-ready Tailwin
 ## Hierarchy
 
 - The eye goes first to what the page is for: the page heading and its one primary action, then the panels of work, then everything else.
-- Every page opens the same way: `.page-title`, one sentence of `.page-lede` (15px, `color-ice` 60%), the status and actions on the right. An action for one panel goes in that panel's header (Sync's *Pause all* beside *Add folder*).
+- Every page opens the same way: `.page-title`, one sentence of `.page-lede` (15px, `color-ice` 60%, 72% by day), the status and actions on the right. An action for one panel goes in that panel's header (Sync's *Pause all* beside *Add folder*).
 - Key figures sit on filled cards (`.stat`) with no outline and no shadow, a level below the panels: `color-sea` 6% by day (the same fill as Pilot's *How streaming works* cards), a flat 5% `color-ice` fill at night, each with an icon for what it measures. The figure leads; a figure that blocks the work fills its card in `color-alert`, one that needs attention colours only the figure.
 - Callouts are filled, like a toast: no border, a soft fill in their tone, the icon in a round badge. Keep them for what matters on the page.
 - Every count beside a label is one filled badge (`.count`); on the selected tab or an active chip it turns blue.

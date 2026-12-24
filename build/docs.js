@@ -177,10 +177,15 @@
   }
   window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
 
+  $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });   // stays on this page: #main isn't one of them
+
+  /* ── While search or the drawer is open, what is behind it can't be reached with Tab ── */
+  const behind = (open, ...parts) => parts.forEach((el) => { el.inert = open; });
+
   /* ── Mobile navigation drawer ── */
   const sidebar = $('#sidebar'), scrim = $('.scrim'), menuBtn = $('.menu-btn');
-  function openNav() { sidebar.classList.add('is-open'); scrim.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); const a = $('a[aria-current="page"]', sidebar) || $('a', sidebar); a.focus(); }
-  function closeNav() { if (!sidebar.classList.contains('is-open')) return; sidebar.classList.remove('is-open'); scrim.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
+  function openNav() { sidebar.classList.add('is-open'); scrim.hidden = false; root.classList.add('nav-open'); behind(true, main, $('.topbar')); menuBtn.setAttribute('aria-expanded', 'true'); const a = $('a[aria-current="page"]', sidebar) || $('a', sidebar); a.focus(); }
+  function closeNav() { if (!sidebar.classList.contains('is-open')) return; sidebar.classList.remove('is-open'); scrim.hidden = true; root.classList.remove('nav-open'); behind(false, main, $('.topbar')); menuBtn.setAttribute('aria-expanded', 'false'); }
 
   /* ── Search ── */
   const DATA = JSON.parse($('#search-data').textContent);
@@ -217,8 +222,8 @@
     closeSearch(false);
     if (location.hash.slice(1) === d.h) show(d.h, true); else location.hash = d.h;
   }
-  function openSearch() { lastFocus = document.activeElement; layer.hidden = false; input.value = ''; render(); input.focus(); }
-  function closeSearch(restore = true) { if (layer.hidden) return; layer.hidden = true; if (restore && lastFocus) lastFocus.focus(); }
+  function openSearch() { lastFocus = document.activeElement; closeNav(); layer.hidden = false; behind(true, $('.topbar'), $('.layout')); input.value = ''; render(); input.focus(); }
+  function closeSearch(restore = true) { if (layer.hidden) return; layer.hidden = true; behind(false, $('.topbar'), $('.layout')); if (restore && lastFocus) lastFocus.focus(); }
   input.addEventListener('input', render);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }

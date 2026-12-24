@@ -106,7 +106,7 @@ TYPE_GROUPS = [
         st("type-lead", "18px", 1.625, 400, "Run offshore missions from shore.",
            "Intro on the login panel, 20px from 640px wide; `color-ice` at 70%."),
         st("type-body-lg", "15px", 1.625, 400, "Start a session to get an RTMP server and stream key.",
-           "`.page-lede`: the sentence under a page title, `color-ice` at 60%: a step smaller and quieter than panel titles."),
+           "`.page-lede`: the sentence under a page title, `color-ice` at 60% (72% by day): a step smaller and quieter than panel titles."),
         st("type-body", "14px", "20px", 400, "Paste these into OBS or your ROV encoder.",
            "Default UI text: fields, list rows, menu items (500), toasts. Explanatory paragraphs in panels and dialogs use line height 1.625."),
         st("type-button", "14px", "20px", 600, "Start session", "`.btn` labels; `.btn-sm` is 13px, `.btn-lg` 16px."),

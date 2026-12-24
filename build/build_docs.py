@@ -203,7 +203,7 @@ def code_window(tabs, label=None, variants=None, variants_label="Markup"):
         return f'<pre tabindex="0"><code class="hl">{hl(code, lang)}</code></pre>'
     panes = "".join(
         f'<div class="cw-pane" role="{"tabpanel" if len(tabs) > 1 else "region"}" id="cw{w}-p{i}" '
-        f'{"aria-labelledby" if len(tabs) > 1 else "aria-label"}="{f"cw{w}-t{i}" if len(tabs) > 1 else esc(label) + " code"}"{"" if i == 0 else " hidden"}>'
+        f'{"aria-labelledby" if len(tabs) > 1 else "aria-label"}="{f"cw{w}-t{i}" if len(tabs) > 1 else esc(label) + f" code, example {w}"}"{"" if i == 0 else " hidden"}>'
         + body(i, lang, code) + '</div>'
         for i, (_, lang, code) in enumerate(tabs))
     picker = ""
@@ -467,9 +467,17 @@ page("colour-mode", "Foundations", "Dark and light mode", "Dark is the default a
 # Colour
 def tw_color(n):
     s = n.replace("color-", ""); return f"bg-{s} text-{s} border-{s}" if s != "shade" else "shadow-shade/50"
+def chip_style(v, mode):
+    # A see-through colour sits on that mode's ground, so the label's ink is picked for what is really seen
+    m = re.match(r"rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*[,/]\s*([\d.]+)\s*\)", v)
+    if not m: return f"background:{v};color:{ink_for(v)}"
+    ground = "#ffffff" if mode == "Light" else "#020a1c"
+    a = float(m[4]); base = [int(ground[i:i + 2], 16) for i in (1, 3, 5)]
+    seen = "#" + "".join(f"{round(int(m[i + 1]) * a + base[i] * (1 - a)):02x}" for i in range(3))
+    return f"background:{seen};color:{ink_for(seen)}"
 def swatch(n):
     t = COL[n]; d, l = cval(n, "dark"), cval(n, "light")
-    chips = "".join(f'<button type="button" class="chip" style="background:{v};color:{ink_for(v)}" data-copy="{esc(hexu(v))}" aria-label="Copy {m.lower()} value {esc(hexu(v))}"><span>{m}</span><code>{esc(hexu(v))}</code></button>' for m, v in (("Dark", d), ("Light", l)))
+    chips = "".join(f'<button type="button" class="chip" style="{chip_style(v, m)}" data-copy="{esc(hexu(v))}" aria-label="{m} {esc(hexu(v))}, copy"><span>{m}</span><code>{esc(hexu(v))}</code></button>' for m, v in (("Dark", d), ("Light", l)))
     SEARCH.append(dict(t=f"--{n}", s=f"Colour · dark {hexu(d)} · light {hexu(l)}", h=f"tok-{n}", k=t["usage"][:80]))
     return (f'<article class="swatch" id="tok-{n}"><div class="chips">{chips}</div><div class="swatch-body">'
             f'<div class="token-row"><code class="token">--{n}</code>{copy_btn(f"var(--{n})", f"Copy var(--{n})")}</div>'
@@ -663,6 +671,8 @@ AI_RULES = f"""- Build screens from AIROV's component classes: {COMP_CLASSES}. U
 - Dark mode is the default. Light mode swaps the same tokens under `data-color-mode="light"` on `<html>`, so never write a separate light colour into a component. Load `js/color-mode.js` in the `<head>`, before the stylesheet, with `data-own-mode` on `<html>` (`data-own-mode="dark"` on the login page, which always opens in dark). Put `data-color-mode="dark"` on an area that must stay dark, such as video.
 - State lives in attributes, and the styles follow them: `aria-checked` on switches, `aria-selected` on tabs, `aria-current="page"` on nav links, `aria-pressed` on toggle buttons, `aria-invalid` on fields, and `disabled`. Bind your framework's state to these attributes.
 - One primary button (`btn-primary`) per view. `btn-danger` is only for stop and delete, behind a confirmation dialog.
+- Lists that refresh by themselves (progress, live status) update in place, with each item keyed by its ID. Never rebuild them: clicks, keyboard focus and transitions must survive a refresh.
+- In a dialog with fields, Cancel is `type="button"`, so Enter presses the main button. Tabs move with the arrow keys, and only the selected one is in the tab order.
 - Icon-only buttons need an `aria-label` and a `data-tip` tooltip with the same words. Keep the visible focus outline on everything interactive.
 - Icons come from Lucide (lucide.dev, ISC License): inline SVG line icons on a 24px grid, 2px stroke, `stroke="currentColor"`. Take any new icon from Lucide, so it matches.
 - Write the product name as AIROV, always in capitals."""

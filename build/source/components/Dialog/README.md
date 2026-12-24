@@ -23,7 +23,18 @@ Confirm something that can't be undone ("End this session?"), or a short focused
 
 ## The consumer provides
 
-Opening it with `showModal()`, a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+Opening it with `showModal()` (set `returnValue = ''` first, so closing it with Escape never repeats the last answer), a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+
+## With fields
+
+In a dialog with fields, make Cancel a plain button that closes the dialog. Enter in a field presses the form's first submit button, so with a submit button for Cancel, Enter would throw away what was typed:
+
+```html
+<button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+<button value="add" class="btn btn-primary">Add folder</button>
+```
+
+A field's message goes away as soon as the operator starts to correct it.
 
 ## Backdrop
 

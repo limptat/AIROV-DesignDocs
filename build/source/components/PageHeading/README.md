@@ -24,4 +24,4 @@ At the top of each page that isn't a full-screen tool: Sync, Faces, and Pilot's 
 ## Look
 
 - `.page-title`: 1.75rem semibold at font-stretch 112%, `-0.01em` tracking (`type-page-title`). An empty state's headline (Pilot) is 2rem.
-- `.page-lede`: 15px, line height 1.625, `color-ice` 60%, at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
+- `.page-lede`: 15px, line height 1.625, `color-ice` 60% (72% by day), at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.

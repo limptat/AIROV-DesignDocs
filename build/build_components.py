@@ -445,7 +445,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 ## The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and the keyboard: only the selected tab is in the tab order (`tabindex="-1"` on the others), and ← → Home End move between them. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 ## Look
 
@@ -544,7 +544,7 @@ C["ProfileDropdown"] = (page("Navigation", 300, "Profile dropdown", f"""
         {CHEVRON_UI}
       </button>
     </div>
-    <div id="pd-menu" class="menu mt-2 w-64" role="menu" aria-label="Account">
+    <div id="pd-menu" class="menu mt-2 w-64">
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">
         <dt class="text-xs text-ice/55">Name</dt>
         <dd class="truncate text-sm font-semibold">Aisha Rahman</dd>
@@ -552,7 +552,7 @@ C["ProfileDropdown"] = (page("Navigation", 300, "Profile dropdown", f"""
         <dd><span class="inline-flex items-center gap-1.5 rounded-md border border-ice/10 bg-ice/[0.05] px-2 py-0.5 text-xs font-medium text-ice/85">Pilot</span></dd>
       </dl>
       <div class="h-px bg-ice/[0.08]" role="separator"></div>
-      <div class="p-1.5">
+      <div class="p-1.5" role="menu" aria-label="Account">
         <button type="button" role="menuitem" class="menu-item">{LOGOUT4}Exit</button>
       </div>
     </div>
@@ -560,7 +560,7 @@ C["ProfileDropdown"] = (page("Navigation", 300, "Profile dropdown", f"""
 </div>
 """), """# ProfileDropdown
 
-The account button at the right of the app header, and the menu it opens with the operator's name, role and Exit. The button shows an initials avatar, the operator's name and a chevron. The menu (`role="menu"`) sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms.
+The account button at the right of the app header, and the menu it opens with the operator's name, role and Exit. The button shows an initials avatar, the operator's name and a chevron. The menu sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms. `role="menu"` is on the part that holds the items: a menu can contain only menu items, and the name and role above them are not.
 
 ## Markup
 
@@ -572,10 +572,10 @@ The account button at the right of the app header, and the menu it opens with th
     <span class="sr-only md:hidden">Account menu</span>
     <svg class="chevron hidden size-4 text-ice/50 sm:block" …>…</svg>
   </button>
-  <div id="user-menu" class="menu absolute top-full right-0 z-50 mt-2 w-64" role="menu" aria-label="Account" tabindex="-1" hidden>
+  <div id="user-menu" class="menu absolute top-full right-0 z-50 mt-2 w-64" tabindex="-1" hidden>
     <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">…</dl>
     <div class="h-px bg-ice/[0.08]" role="separator"></div>
-    <div class="p-1.5">
+    <div class="p-1.5" role="menu" aria-label="Account">
       <button type="button" role="menuitem" class="menu-item"><svg class="size-4" …>…</svg>Exit</button>
     </div>
   </div>
@@ -649,7 +649,18 @@ Confirm something that can't be undone ("End this session?"), or a short focused
 
 ## The consumer provides
 
-Opening it with `showModal()`, a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+Opening it with `showModal()` (set `returnValue = ''` first, so closing it with Escape never repeats the last answer), a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+
+## With fields
+
+In a dialog with fields, make Cancel a plain button that closes the dialog. Enter in a field presses the form's first submit button, so with a submit button for Cancel, Enter would throw away what was typed:
+
+```html
+<button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+<button value="add" class="btn btn-primary">Add folder</button>
+```
+
+A field's message goes away as soon as the operator starts to correct it.
 
 ## Backdrop
 
@@ -904,7 +915,7 @@ A page's key figures as filled cards with no shadow, so they sit a level below t
 - The label (`dt`): 13px medium, `color-ice` 60% (70% by day).
 - The icon: an 18px Lucide icon inside the `dt`, after the label, for what the card measures. It sits at the top right with no background, quiet: `color-ice` 45% (50% by day) with a thinner 1.75 stroke set by the stylesheet, so it never competes with the figure. In the warn and alert tones it takes the tone. Strokes are never clipped (`overflow: visible`). Sync uses server, tag, clock and refresh-cw; Pilot uses clock, activity, monitor and eye. It is decorative (`aria-hidden="true"`): the label says what the figure is.
 - `.stat-value`: 2rem semibold at font-stretch 112%, tabular figures, in the logo colours: `color-electric` at night, `color-signature` by day. It never wraps; a value too long for its card is cut with an ellipsis.
-- `.stat-note`: 12px, `color-ice` 55%. Colour a good note in its status (`text-aqua`).
+- `.stat-note`: 12px, `color-ice` 55% (72% by day). Colour a good note in its status (`text-aqua`).
 
 ## Tones
 
@@ -1036,7 +1047,7 @@ At the top of each page that isn't a full-screen tool: Sync, Faces, and Pilot's 
 ## Look
 
 - `.page-title`: 1.75rem semibold at font-stretch 112%, `-0.01em` tracking (`type-page-title`). An empty state's headline (Pilot) is 2rem.
-- `.page-lede`: 15px, line height 1.625, `color-ice` 60%, at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
+- `.page-lede`: 15px, line height 1.625, `color-ice` 60% (72% by day), at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
 """)
 
 # Components that were merged into others: their old folders go

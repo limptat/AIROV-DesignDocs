@@ -13,6 +13,8 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 - Dark mode is the default. Light mode swaps the same tokens under `data-color-mode="light"` on `<html>`, so never write a separate light colour into a component. Load `js/color-mode.js` in the `<head>`, before the stylesheet, with `data-own-mode` on `<html>` (`data-own-mode="dark"` on the login page, which always opens in dark). Put `data-color-mode="dark"` on an area that must stay dark, such as video.
 - State lives in attributes, and the styles follow them: `aria-checked` on switches, `aria-selected` on tabs, `aria-current="page"` on nav links, `aria-pressed` on toggle buttons, `aria-invalid` on fields, and `disabled`. Bind your framework's state to these attributes.
 - One primary button (`btn-primary`) per view. `btn-danger` is only for stop and delete, behind a confirmation dialog.
+- Lists that refresh by themselves (progress, live status) update in place, with each item keyed by its ID. Never rebuild them: clicks, keyboard focus and transitions must survive a refresh.
+- In a dialog with fields, Cancel is `type="button"`, so Enter presses the main button. Tabs move with the arrow keys, and only the selected one is in the tab order.
 - Icon-only buttons need an `aria-label` and a `data-tip` tooltip with the same words. Keep the visible focus outline on everything interactive.
 - Icons come from Lucide (lucide.dev, ISC License): inline SVG line icons on a 24px grid, 2px stroke, `stroke="currentColor"`. Take any new icon from Lucide, so it matches.
 - Write the product name as AIROV, always in capitals.
@@ -75,7 +77,7 @@ This file is for Claude and other AI coding tools: everything in AIROV Design Do
 ### Hierarchy
 
 - The eye goes first to what the page is for: the page heading and its one primary action, then the panels of work, then everything else.
-- Every page opens the same way: `.page-title`, one sentence of `.page-lede` (15px, `color-ice` 60%), the status and actions on the right. An action for one panel goes in that panel's header (Sync's *Pause all* beside *Add folder*).
+- Every page opens the same way: `.page-title`, one sentence of `.page-lede` (15px, `color-ice` 60%, 72% by day), the status and actions on the right. An action for one panel goes in that panel's header (Sync's *Pause all* beside *Add folder*).
 - Key figures sit on filled cards (`.stat`) with no outline and no shadow, a level below the panels: `color-sea` 6% by day (the same fill as Pilot's *How streaming works* cards), a flat 5% `color-ice` fill at night, each with an icon for what it measures. The figure leads; a figure that blocks the work fills its card in `color-alert`, one that needs attention colours only the figure.
 - Callouts are filled, like a toast: no border, a soft fill in their tone, the icon in a round badge. Keep them for what matters on the page.
 - Every count beside a label is one filled badge (`.count`); on the selected tab or an active chip it turns blue.
@@ -143,7 +145,7 @@ Dark is the default mode. Names match the Tailwind v4 theme in `tailwind/styles.
 | `type-title-lg` | 18px / 28px / 600 | `text-lg font-semibold` | Dialog titles, state headings, vehicle card names. |
 | `type-title` | 16px / 24px / 600 | `text-base font-semibold` | `.panel-title`: panel and step headings. |
 | `type-lead` | 18px / 1.625 / 400 | `text-lg leading-relaxed sm:text-xl` | Intro on the login panel, 20px from 640px wide; `color-ice` at 70%. |
-| `type-body-lg` | 15px / 1.625 / 400 | `text-[15px] leading-relaxed` | `.page-lede`: the sentence under a page title, `color-ice` at 60%: a step smaller and quieter than panel titles. |
+| `type-body-lg` | 15px / 1.625 / 400 | `text-[15px] leading-relaxed` | `.page-lede`: the sentence under a page title, `color-ice` at 60% (72% by day): a step smaller and quieter than panel titles. |
 | `type-body` | 14px / 20px / 400 | `text-sm` | Default UI text: fields, list rows, menu items (500), toasts. Explanatory paragraphs in panels and dialogs use line height 1.625. |
 | `type-button` | 14px / 20px / 600 | `text-sm font-semibold` | `.btn` labels; `.btn-sm` is 13px, `.btn-lg` 16px. |
 | `type-label` | 13px / 1.5 / 500 | `text-[13px] font-medium` | `.field-label`, `.pill` text, `.btn-sm` labels. |
@@ -381,7 +383,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 #### The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and the keyboard: only the selected tab is in the tab order (`tabindex="-1"` on the others), and ← → Home End move between them. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 #### Look
 
@@ -538,7 +540,18 @@ Confirm something that can't be undone ("End this session?"), or a short focused
 
 #### The consumer provides
 
-Opening it with `showModal()`, a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+Opening it with `showModal()` (set `returnValue = ''` first, so closing it with Escape never repeats the last answer), a question as the title, the consequence in the body, and two buttons: the safe choice first in the code (it gets `autofocus`, and sits on the left on wide screens, at the bottom on phones), the action last. The native `<dialog>` works in every framework; a framework dialog (Radix, Headless UI, Angular CDK) is fine too.
+
+#### With fields
+
+In a dialog with fields, make Cancel a plain button that closes the dialog. Enter in a field presses the form's first submit button, so with a submit button for Cancel, Enter would throw away what was typed:
+
+```html
+<button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+<button value="add" class="btn btn-primary">Add folder</button>
+```
+
+A field's message goes away as soon as the operator starts to correct it.
 
 #### Backdrop
 
@@ -583,7 +596,7 @@ A page's key figures as filled cards with no shadow, so they sit a level below t
 - The label (`dt`): 13px medium, `color-ice` 60% (70% by day).
 - The icon: an 18px Lucide icon inside the `dt`, after the label, for what the card measures. It sits at the top right with no background, quiet: `color-ice` 45% (50% by day) with a thinner 1.75 stroke set by the stylesheet, so it never competes with the figure. In the warn and alert tones it takes the tone. Strokes are never clipped (`overflow: visible`). Sync uses server, tag, clock and refresh-cw; Pilot uses clock, activity, monitor and eye. It is decorative (`aria-hidden="true"`): the label says what the figure is.
 - `.stat-value`: 2rem semibold at font-stretch 112%, tabular figures, in the logo colours: `color-electric` at night, `color-signature` by day. It never wraps; a value too long for its card is cut with an ellipsis.
-- `.stat-note`: 12px, `color-ice` 55%. Colour a good note in its status (`text-aqua`).
+- `.stat-note`: 12px, `color-ice` 55% (72% by day). Colour a good note in its status (`text-aqua`).
 
 #### Tones
 
@@ -617,7 +630,7 @@ At the top of each page that isn't a full-screen tool: Sync, Faces, and Pilot's 
 #### Look
 
 - `.page-title`: 1.75rem semibold at font-stretch 112%, `-0.01em` tracking (`type-page-title`). An empty state's headline (Pilot) is 2rem.
-- `.page-lede`: 15px, line height 1.625, `color-ice` 60%, at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
+- `.page-lede`: 15px, line height 1.625, `color-ice` 60% (72% by day), at most 42rem wide (`type-body-lg`). It is a step smaller and quieter than a panel title, so the panels lead once the page is read.
 
 ### Mode switch
 
@@ -646,7 +659,7 @@ Dark: the pressed button gets a 10% `color-ice` fill. Light: the pressed button 
 
 ### Profile dropdown
 
-The account button at the right of the app header, and the menu it opens with the operator's name, role and Exit. The button shows an initials avatar, the operator's name and a chevron. The menu (`role="menu"`) sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms.
+The account button at the right of the app header, and the menu it opens with the operator's name, role and Exit. The button shows an initials avatar, the operator's name and a chevron. The menu sits on `color-hull` with `radius-xl` and `shadow-menu`, and fades and drops 4px into place in 150ms. `role="menu"` is on the part that holds the items: a menu can contain only menu items, and the name and role above them are not.
 
 #### Markup
 
@@ -658,10 +671,10 @@ The account button at the right of the app header, and the menu it opens with th
     <span class="sr-only md:hidden">Account menu</span>
     <svg class="chevron hidden size-4 text-ice/50 sm:block" …>…</svg>
   </button>
-  <div id="user-menu" class="menu absolute top-full right-0 z-50 mt-2 w-64" role="menu" aria-label="Account" tabindex="-1" hidden>
+  <div id="user-menu" class="menu absolute top-full right-0 z-50 mt-2 w-64" tabindex="-1" hidden>
     <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-3">…</dl>
     <div class="h-px bg-ice/[0.08]" role="separator"></div>
-    <div class="p-1.5">
+    <div class="p-1.5" role="menu" aria-label="Account">
       <button type="button" role="menuitem" class="menu-item"><svg class="size-4" …>…</svg>Exit</button>
     </div>
   </div>

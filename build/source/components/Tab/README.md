@@ -20,7 +20,7 @@ Views of the same thing: the Vision sidebar (Workflows, Models, Faces, Events) a
 
 ## The consumer provides
 
-`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and arrow-key movement between tabs. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
+`role="tablist"` with an `aria-label`, `aria-selected` on each tab, the panels, and the keyboard: only the selected tab is in the tab order (`tabindex="-1"` on the others), and ← → Home End move between them. A count goes in a **Count** badge (`.count`) after the label; on the selected tab it turns cyan-tinted at night and Sea Blue by day.
 
 ## Look
 

@@ -37,7 +37,7 @@ A page's key figures as filled cards with no shadow, so they sit a level below t
 - The label (`dt`): 13px medium, `color-ice` 60% (70% by day).
 - The icon: an 18px Lucide icon inside the `dt`, after the label, for what the card measures. It sits at the top right with no background, quiet: `color-ice` 45% (50% by day) with a thinner 1.75 stroke set by the stylesheet, so it never competes with the figure. In the warn and alert tones it takes the tone. Strokes are never clipped (`overflow: visible`). Sync uses server, tag, clock and refresh-cw; Pilot uses clock, activity, monitor and eye. It is decorative (`aria-hidden="true"`): the label says what the figure is.
 - `.stat-value`: 2rem semibold at font-stretch 112%, tabular figures, in the logo colours: `color-electric` at night, `color-signature` by day. It never wraps; a value too long for its card is cut with an ellipsis.
-- `.stat-note`: 12px, `color-ice` 55%. Colour a good note in its status (`text-aqua`).
+- `.stat-note`: 12px, `color-ice` 55% (72% by day). Colour a good note in its status (`text-aqua`).
 
 ## Tones
 
